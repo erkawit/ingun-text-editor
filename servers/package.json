@@ -1,0 +1,1 @@
+{ "name": "ingun-servers", "private": true, "version": "1.0.0", "description": "Language servers shipped with the desktop app", "dependencies": { "typescript": "5.9.3", "typescript-language-server": "6.1.0", "vscode-langservers-extracted": "4.10.0", "pyright": "1.1.414" } }

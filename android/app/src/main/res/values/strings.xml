@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">IngUn Text Editor</string>
+    <string name="title_activity_main">IngUn Text Editor</string>
+    <string name="package_name">com.ingunsofttech.texteditor</string>
+    <string name="custom_url_scheme">com.ingunsofttech.texteditor</string>
+</resources>
