@@ -1,0 +1,31 @@
+/** Installers. File names carry no version, so releases/latest/download/<name> always works. */
+const name = (os, ext = '${ext}') => `IngUn-Text-Editor-${os}.${ext}`
+// Linux tools each spell the architecture their own way (amd64, x86_64), so name it here.
+const linuxArch = process.arch
+module.exports = {
+  appId: 'com.ingunsofttech.texteditor',
+  productName: 'IngUn Text Editor',
+  copyright: 'Copyright © IngUn Soft Tech',
+  directories: { output: 'release', buildResources: 'build' },
+  files: ['dist/electron/**', 'dist/web/**', 'package.json', '!**/node-pty/{deps,src,scripts,third_party,typings}/**', '!**/node-pty/build/!(Release)/**', '!**/node-pty/build/Release/{obj.target,.deps}/**', '!**/*.{pdb,map}'],
+  asarUnpack: ['**/node-pty/**'],
+  extraResources: [{ from: 'servers/node_modules', to: 'servers/node_modules', filter: ['**/*', '!**/*.map', '!.bin/**'] }, { from: 'THIRD-PARTY-NOTICES.txt', to: 'THIRD-PARTY-NOTICES.txt' }],
+  electronLanguages: ['en-US', 'en', 'th'],
+  // node-pty uses the stable Node ABI: its own prebuilt or npm-built files work as they are.
+  npmRebuild: false,
+  publish: { provider: 'github', owner: 'erkawit', repo: 'ingun-text-editor' },
+  win: { target: [{ target: 'nsis', arch: ['x64', 'arm64'] }], icon: 'build/icon.ico', artifactName: name('windows-${arch}') },
+  nsis: { oneClick: false, perMachine: false, allowToChangeInstallationDirectory: true, buildUniversalInstaller: false, include: 'build/installer.nsh', deleteAppDataOnUninstall: false },
+  mac: {
+    target: [{ target: 'dmg', arch: ['arm64', 'x64'] }], icon: 'build/icon-mac.png', artifactName: name('mac-${arch}'), category: 'public.app-category.developer-tools',
+    // Ad-hoc: Apple Silicon refuses to start an app with no signature at all.
+    identity: '-', hardenedRuntime: false, gatekeeperAssess: false,
+    extendInfo: { CFBundleDocumentTypes: [{ CFBundleTypeName: 'File', CFBundleTypeRole: 'Editor', LSHandlerRank: 'Alternate', LSItemContentTypes: ['public.data', 'public.text', 'public.source-code'] }, { CFBundleTypeName: 'Folder', CFBundleTypeRole: 'Editor', LSHandlerRank: 'Alternate', LSItemContentTypes: ['public.folder'] }] },
+  },
+  linux: {
+    target: ['AppImage', 'deb', 'rpm', 'tar.gz', ...(linuxArch === 'x64' ? ['pacman'] : [])], executableName: 'ingun-text-editor', syncDesktopName: true, icon: 'build/icons', artifactName: name(`linux-${linuxArch}`),
+    category: 'Development', synopsis: 'Text and code editor with plugins and Claude', maintainer: 'IngUn Soft Tech <noreply@users.noreply.github.com>',
+    desktop: { entry: { 'Name[th]': 'IngUn Text Editor', GenericName: 'Text Editor', 'GenericName[th]': 'โปรแกรมแก้ไขข้อความ', Categories: 'Development;Utility;TextEditor;', Keywords: 'text;editor;code;claude;' } },
+    mimeTypes: ['text/plain', 'text/markdown', 'text/html', 'text/css', 'text/csv', 'text/xml', 'text/x-python', 'text/x-csrc', 'text/x-c++src', 'text/x-java', 'application/json', 'application/javascript', 'application/xml', 'application/x-yaml', 'application/x-shellscript', 'inode/directory'],
+  },
+}

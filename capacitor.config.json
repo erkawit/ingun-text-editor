@@ -1,0 +1,7 @@
+{
+  "appId": "com.ingunsofttech.texteditor",
+  "appName": "IngUn Text Editor",
+  "webDir": "dist/web",
+  "android": { "backgroundColor": "#0B1030" },
+  "server": { "androidScheme": "https" }
+}

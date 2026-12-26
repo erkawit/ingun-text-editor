@@ -7,3 +7,4 @@ public/themes/
 *.keystore
 .vercel
 test-results/
+THIRD-PARTY-NOTICES.txt

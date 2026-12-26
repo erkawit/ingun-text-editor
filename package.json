@@ -12,6 +12,7 @@
   "license": "UNLICENSED",
   "private": true,
   "type": "module",
+  "desktopName": "ingun-text-editor.desktop",
   "main": "dist/electron/main.cjs",
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
@@ -48,7 +49,6 @@
     "tm-themes": "^1.12.13",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.4.1"
   },
@@ -58,13 +58,15 @@
   },
   "scripts": {
     "assets": "node scripts/prepare-assets.mjs",
+    "notices": "node scripts/notices.mjs",
     "build:web": "npm run assets && vite build",
     "build:electron": "node scripts/build-electron.mjs",
     "build": "npm run build:web && npm run build:electron",
     "start": "npm run build && electron .",
     "dev": "npm run assets && vite",
     "typecheck": "tsc -p .",
-    "test": "vitest run",
-    "e2e": "node test/e2e.mjs"
+    "e2e": "node test/e2e.mjs",
+    "pack": "npm run notices && electron-builder --config electron-builder.config.cjs --publish never",
+    "android": "npm run build:web && cap sync android"
   }
 }

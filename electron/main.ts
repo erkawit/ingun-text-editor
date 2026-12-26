@@ -13,6 +13,8 @@ import { setupUpdates } from './updates'
 const DEV = process.env.INGUN_DEV_URL
 const WEB = path.join(__dirname, '../web')
 if (process.env.INGUN_USER_DATA) app.setPath('userData', process.env.INGUN_USER_DATA)
+// Chromium would otherwise fetch components of its own that this app has no use for.
+app.commandLine.appendSwitch('disable-component-update')
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
 
 let win: BrowserWindow | null = null

@@ -66,7 +66,7 @@ export function setupUpdates(tell: (s: UpdateState) => void, handlers: Record<st
       await macDownload(info).catch((e) => tell({ state: 'error', message: e.message }))
       return
     }
-    if (ready) { autoUpdater.quitAndInstall(false, true); return }
+    if (ready) { autoUpdater.quitAndInstall(true, true); return }
     tell({ state: 'downloading', version: info.version, percent: 0 })
     await autoUpdater.downloadUpdate().catch(() => {})
   }

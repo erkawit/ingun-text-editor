@@ -1,12 +1,11 @@
-/** Starts the built desktop app and acts like a person using it. Playwright is taken from the machine. */
+/** Starts the built desktop app and acts like a person using it. Set APP_BIN to test an installed copy. */
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { createRequire } from 'node:module'
 import { zipSync, strToU8 } from 'fflate'
 import electron from 'electron'
+import { _electron } from 'playwright-core'
 
-const { _electron } = createRequire(import.meta.url)('playwright')
 const ROOT = path.resolve(import.meta.dirname, '..')
 export const SHOTS = process.env.SHOTS
 export const open = new Set()

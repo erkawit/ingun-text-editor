@@ -1,0 +1,44 @@
+name: Release
+# Merging a new version number in package.json into main publishes that version.
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs: { version: '${{ steps.v.outputs.version }}', new: '${{ steps.v.outputs.new }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" > /dev/null 2>&1; then echo new=false; else echo new=true; fi >> "$GITHUB_OUTPUT"
+  build:
+    needs: check
+    if: needs.check.outputs.new == 'true'
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}', V: '${{ needs.check.outputs.version }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'files-*', path: files, merge-multiple: true }
+      - name: Publish
+        run: |
+          rm -f files/unsigned-test.apk
+          node scripts/release-files.mjs files "$V" > notes.md
+          (cd files && sha256sum -- * > SHA256SUMS.txt)
+          # Files go up on a draft first, so nobody meets a half-finished release.
+          gh release create "v$V" files/* --draft --target "$GITHUB_SHA" --title "IngUn Text Editor $V" --notes-file notes.md
+          gh release edit "v$V" --draft=false --latest
