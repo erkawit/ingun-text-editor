@@ -66,6 +66,6 @@ try {
   await page.waitForTimeout(1000)
   assert.deepEqual(errors, [])
   console.log('ok    no errors on the page')
-} catch (e) { await shot('android-failed').catch(() => {}); console.log(e.stack, errors); process.exitCode = 1 }
+} catch (e) { await shot('android-failed').catch(() => {}); console.log(e.stack, errors); console.log(adb('logcat', '-d', '-b', 'crash')); console.log(adb('logcat', '-d', '-t', '400', '*:W')); process.exitCode = 1 }
 await device.close()
 process.exit()

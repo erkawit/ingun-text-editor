@@ -35,8 +35,9 @@ jobs:
       - if: matrix.name == 'linux-x64'
         run: npm run assets && npm run typecheck
       - run: npm run build
+      # Only the ad-hoc Mac signature is made here; no certificate is involved.
       - run: npm run pack
-        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+        env: { CSC_FOR_PULL_REQUEST: 'true' }
       - name: Test the packaged app
         shell: bash
         env: { APP_BIN: '${{ github.workspace }}/${{ matrix.app }}', SHOTS: '${{ runner.temp }}', OPEN_VSX: '1' }
@@ -62,8 +63,6 @@ jobs:
           $env:APP_BIN = $exe
           node test/update.mjs next
           if ($LASTEXITCODE) { exit 1 }
-          for ($i = 0; $i -lt 30 -and (Get-Process | Where-Object Path -like '*IngUn-Text-Editor*'); $i++) { Start-Sleep 2 }
-          if (-not (Test-Path -LiteralPath $exe)) { throw 'The app is gone after its update' }
       - name: Check the Mac disk images
         if: matrix.name == 'mac'
         run: |
@@ -118,7 +117,7 @@ jobs:
       - name: Test on an emulator
         uses: ReactiveCircus/android-emulator-runner@v2
         env: { SHOTS: '${{ runner.temp }}/shots' }
-        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disk-size: 2G, emulator-boot-timeout: 300, script: node test/android.mjs android/app/build/outputs/apk/debug/app-debug.apk }
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disk-size: 2G, ram-size: 4096M, emulator-boot-timeout: 300, script: node test/android.mjs android/app/build/outputs/apk/debug/app-debug.apk }
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: screens-android, path: '${{ runner.temp }}/shots', if-no-files-found: ignore, retention-days: 5 }

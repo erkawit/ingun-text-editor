@@ -1,4 +1,4 @@
-/** Takes an update through the app: an AppImage from start to finish, on Windows up to the installer.
+/** Takes an update through the app: an AppImage from start to finish, on Windows through the installer.
  *  usage: APP_BIN=<the app> node test/update.mjs <folder with latest*.yml and the new files> */
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -26,10 +26,15 @@ if (process.platform === 'linux') {
   assert.equal(fs.statSync(image).size, fs.statSync(path.join(dir, sent)).size)
   console.log('ok    update downloaded, checked and installed')
 } else {
-  // Restarting hands over to the installer, which needs the app to be gone first.
-  const gone = t.app.waitForEvent('close', { timeout: 30000 })
-  await t.page.locator('.upd button.primary').click()
-  await gone
-  console.log('ok    update downloaded, checked and handed to the installer')
+  // Restarting hands over to the installer, which puts a fresh copy where the old one was.
+  const bin = process.env.APP_BIN, marker = path.join(path.dirname(bin), 'old-version.txt')
+  fs.writeFileSync(marker, '')
+  // Not Playwright's own close event: that also waits for programs the app has started.
+  const child = t.app.process()
+  await button.click()
+  await until('the app has quit', () => child.exitCode !== null || child.signalCode !== null, 60000)
+    .catch(async (e) => { console.log(await t.page.locator('.upd').innerText().catch((x) => x.message)); throw e })
+  await until('the new copy is in place', () => !fs.existsSync(marker) && fs.existsSync(bin), 120000)
+  console.log('ok    update downloaded, checked and installed')
 }
 process.exit(0)
