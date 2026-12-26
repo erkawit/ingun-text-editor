@@ -47,6 +47,33 @@ jobs:
           cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/release/IngUn-Text-Editor-linux-x64.AppImage" --appimage-extract > /dev/null && mkdir next
           cp "$GITHUB_WORKSPACE"/release/*.AppImage next/ && sed 's/^version: .*/version: 99.0.0/' "$GITHUB_WORKSPACE/release/latest-linux.yml" > next/latest-linux.yml
           cd "$GITHUB_WORKSPACE" && APP_BIN="$RUNNER_TEMP/squashfs-root/ingun-text-editor" xvfb-run -a node test/update.mjs "$RUNNER_TEMP/next"
+      - name: Check the Windows installer and its update
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: |
+          Start-Process release/IngUn-Text-Editor-windows-x64.exe -ArgumentList '/S' -Wait
+          $cmd = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Classes\*\shell\IngUnTextEditor\command').'(default)'
+          Write-Output $cmd
+          $exe = $cmd.Split('"')[1]
+          if (-not (Test-Path -LiteralPath $exe)) { throw "Not installed: $exe" }
+          New-Item -ItemType Directory next | Out-Null
+          Copy-Item release/*.exe next/
+          (Get-Content release/latest.yml) -replace '^version: .*', 'version: 99.0.0' | Set-Content next/latest.yml
+          $env:APP_BIN = $exe
+          node test/update.mjs next
+          if ($LASTEXITCODE) { exit 1 }
+          for ($i = 0; $i -lt 30 -and (Get-Process | Where-Object Path -like '*IngUn-Text-Editor*'); $i++) { Start-Sleep 2 }
+          if (-not (Test-Path -LiteralPath $exe)) { throw 'The app is gone after its update' }
+      - name: Check the Mac disk images
+        if: matrix.name == 'mac'
+        run: |
+          cat release/latest-mac.yml
+          for f in release/*.dmg; do
+            hdiutil attach -nobrowse -quiet -mountpoint "$RUNNER_TEMP/dmg" "$f"
+            codesign --verify --deep "$RUNNER_TEMP/dmg/IngUn Text Editor.app"
+            lipo -archs "$RUNNER_TEMP/dmg/IngUn Text Editor.app/Contents/MacOS/IngUn Text Editor"
+            hdiutil detach -quiet "$RUNNER_TEMP/dmg"
+          done
       - if: failure()
         uses: actions/upload-artifact@v7
         with: { name: 'failed-${{ matrix.name }}', path: '${{ runner.temp }}/*.png', if-no-files-found: ignore, retention-days: 5 }

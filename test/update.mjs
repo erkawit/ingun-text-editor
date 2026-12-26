@@ -1,5 +1,5 @@
-/** Downloads and installs an update from start to finish, as an AppImage would.
- *  usage: APP_BIN=release/linux-unpacked/ingun-text-editor node test/update.mjs <folder with latest-linux.yml and the AppImage> */
+/** Takes an update through the app: an AppImage from start to finish, on Windows up to the installer.
+ *  usage: APP_BIN=<the app> node test/update.mjs <folder with latest*.yml and the new files> */
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -18,10 +18,18 @@ const button = t.page.locator('.upd button.primary')
 await button.click()
 await t.page.locator('.upd button', { hasText: /เปิดใหม่|รีสตาร์ท|Restart/ }).waitFor({ timeout: 60000 })
 if (process.env.SHOTS) await t.shot('update')
-// Closing the app installs what was downloaded.
-await t.close()
-await until('the new file is in place', () => fs.statSync(image).size > 1e6)
-const [now, sent] = [image, fs.readdirSync(dir).filter((f) => f.endsWith('.AppImage')).map((f) => path.join(dir, f))[0]].map((f) => fs.statSync(f).size)
-assert.equal(now, sent)
-console.log('ok    update downloaded, checked and installed')
+if (process.platform === 'linux') {
+  // Closing the app installs what was downloaded.
+  await t.close()
+  await until('the new file is in place', () => fs.statSync(image).size > 1e6)
+  const sent = fs.readdirSync(dir).find((f) => f.endsWith('.AppImage'))
+  assert.equal(fs.statSync(image).size, fs.statSync(path.join(dir, sent)).size)
+  console.log('ok    update downloaded, checked and installed')
+} else {
+  // Restarting hands over to the installer, which needs the app to be gone first.
+  const gone = t.app.waitForEvent('close', { timeout: 30000 })
+  await t.page.locator('.upd button.primary').click()
+  await gone
+  console.log('ok    update downloaded, checked and handed to the installer')
+}
 process.exit(0)
