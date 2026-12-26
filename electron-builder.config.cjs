@@ -26,6 +26,7 @@ module.exports = {
     identity: '-', hardenedRuntime: false, gatekeeperAssess: false,
     extendInfo: { CFBundleDocumentTypes: [{ CFBundleTypeName: 'File', CFBundleTypeRole: 'Editor', LSHandlerRank: 'Alternate', LSItemContentTypes: ['public.data', 'public.text', 'public.source-code'] }, { CFBundleTypeName: 'Folder', CFBundleTypeRole: 'Editor', LSHandlerRank: 'Alternate', LSItemContentTypes: ['public.folder'] }] },
   },
+  pacman: { compression: 'zstd' }, // Arch's own format, and minutes faster to make than the default.
   linux: {
     target: ['AppImage', 'deb', 'rpm', 'tar.gz', ...(linuxArch === 'x64' ? ['pacman'] : [])], executableName: 'ingun-text-editor', syncDesktopName: true, icon: 'build/icons', artifactName: name(`linux-${linuxArch}`),
     category: 'Development', synopsis: 'Text and code editor with plugins and Claude', maintainer: 'IngUn Soft Tech <noreply@users.noreply.github.com>',
