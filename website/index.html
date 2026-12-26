@@ -5,9 +5,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IngUn Text Editor | โปรแกรมแก้ไขข้อความและโค้ดที่ทำงานกับ Claude</title>
-<meta name="description" content="IngUn Text Editor โปรแกรมแก้ไขข้อความและโค้ดสำหรับ Windows, Mac, Linux และ Android กำลังพัฒนารุ่นแรก">
+<meta name="description" content="IngUn Text Editor โปรแกรมแก้ไขข้อความและโค้ดภาษาไทย เปิดไฟล์ได้ทุกนามสกุล ใช้ปลั๊กอินแบบ VS Code และสั่งงาน Claude ได้ในตัว">
 <meta property="og:title" content="IngUn Text Editor">
-<meta property="og:description" content="โปรแกรมแก้ไขข้อความและโค้ดที่ทำงานกับ Claude กำลังพัฒนารุ่นแรก">
+<meta property="og:description" content="โปรแกรมแก้ไขข้อความและโค้ดที่ทำงานกับ Claude">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ingun-text-editor.vercel.app/">
 <meta property="og:image" content="https://ingun-text-editor.vercel.app/img/og.jpg">
@@ -22,51 +22,62 @@
 <script src="theme.js"></script>
 </head>
 <body>
-<svg class="defs" aria-hidden="true"><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-text" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M4 8h5a2.500 2.500 0 1 1 5 0h5v5a2.500 2.500 0 1 0 0 5v2H4z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 20h14"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M19 8a8 8 0 0 0-14.500 1M5 16a8 8 0 0 0 14.500-1M19 4v4h-4M5 20v-4h4"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></symbol></svg>
+<svg class="defs" aria-hidden="true"><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 20h14"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.500"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14v2.500"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2.500 2.500"/></symbol></svg>
 <a class="skip" href="#main" data-i="skip">ข้ามไปเนื้อหา</a>
 <header><div class="in">
   <a class="logo" href="#main"><img src="img/logo.png" alt="" width="40" height="40"><span>IngUn <b>Text Editor</b></span></a>
-  <nav><a href="#languages" data-i="n1">ภาษาโปรแกรม</a><a href="#first" data-i="n2">รุ่นแรก</a><a href="#download" data-i="n3">ดาวน์โหลด</a></nav>
+  <nav><a href="#tour" data-i="n0">หน้าตาแอพ</a><a href="#claude" data-i="n4">Claude</a><a href="#languages" data-i="n1">ภาษาโปรแกรม</a><a href="#plugins" data-i="n2">ปลั๊กอิน</a><a href="#download" data-i="n3">ดาวน์โหลด</a><a href="manual" data-i="n5">คู่มือใช้งาน</a></nav>
   <button class="tog" id="lang" type="button"></button>
   <div class="seg" role="group" id="theme"><button type="button" data-t="light"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></button><button type="button" data-t="dark"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button></div>
 </div></header>
 <main id="main">
 <section class="band hero"><div class="in">
   <h1 data-i="h1">แก้ไฟล์ เขียน⁠โค้ด แล้ว⁠ให้ Claude ช่วยงาน</h1>
-  <p class="lead" data-i="sub">IngUn Text Editor คือโปรแกรมแก้ไขข้อความและโค้ดสำหรับ Windows, Mac, Linux และ Android ตอนนี้เรากำลังพัฒนารุ่นแรก</p>
+  <p class="lead" data-i="sub">IngUn Text Editor เปิดไฟล์ได้ทุกนามสกุล รู้จักโค้ด 903 ภาษา และสั่ง Claude ให้แก้งานในโฟลเดอร์ของคุณได้ สำหรับ Windows, Mac, Linux และ Android</p>
   <div class="dl" id="herodl"></div>
-  <div class="stage" aria-hidden="true">
-    <div class="win">
-      <div class="top"><img src="img/logo.png" alt=""><span data-i="w1">ร้านกาแฟ</span></div>
-      <div class="side"><div class="it"><svg class="i"><use href="#i-folder"/></svg>src</div><div class="it sub on"><svg class="i"><use href="#i-code"/></svg>menu.py</div><div class="it sub"><svg class="i"><use href="#i-code"/></svg>app.js</div><div class="it"><svg class="i"><use href="#i-text"/></svg>README.md</div><div class="it"><svg class="i"><use href="#i-text"/></svg>config.yaml</div></div>
-      <div class="edit"><div class="ftabs"><span class="on">menu.py</span><span>app.js</span></div><pre class="code" id="herocode"></pre></div>
-      <div class="ask"><b>Claude</b><p class="me" data-i="w2">ช่วยเขียนฟังก์ชันรวมราคาในบิล แล้วลดให้สมาชิก 10%</p><p data-i="w3">เพิ่มฟังก์ชัน total ใน menu.py แล้ว ส่วนลดใช้เฉพาะเมื่อเป็นสมาชิก</p></div>
-    </div>
-    <div class="phone"><div class="bar"><span>menu.py</span><svg class="i"><use href="#i-chat"/></svg></div><pre class="code" id="phonecode"></pre></div>
-  </div>
-  <p class="cap" data-i="cap">ภาพร่างแนวคิด หน้าตาแอพจริงอาจต่างจากนี้</p>
+  <div class="stage"><img src="img/app/light.webp" width="1600" height="1000" alt="หน้าจอแก้ไขโค้ดของ IngUn Text Editor มีรายชื่อไฟล์ทางซ้าย โทนสว่าง" class="pc lt"><img src="img/app/editor.webp" width="1600" height="1000" alt="หน้าจอแก้ไขโค้ดของ IngUn Text Editor มีรายชื่อไฟล์ทางซ้าย โทนมืด" class="pc dk"><img class="ph" src="img/app/phone-editor.webp" width="820" height="1711" alt="หน้าจอแก้ไขโค้ดขนาดมือถือ มีแถบสัญลักษณ์และเมนูด้านล่าง"></div>
+  <p class="cap" data-i="cap">ภาพหน้าจอจริง ไฟล์เป็นตัวอย่าง ภาพมือถือคือหน้าตาที่จะใช้บน Android</p>
 </div></section>
 
-<section class="band tint" id="languages"><div class="in two">
-  <div><h2 data-i="l1">โค้ดอ่านง่ายขึ้น เมื่อแต่ละส่วนมีสีของตัวเอง</h2><p data-i="l2">เราตั้งใจให้รุ่นแรกเปิดไฟล์ข้อความได้ทุกนามสกุล และแยกสีโค้ดได้หลายภาษา ลองกดเปลี่ยนภาษาดูตัวอย่างได้เลย</p></div>
-  <div><div class="tool"><div class="tabs" id="tabs" role="tablist"></div><pre class="code" id="sample" role="tabpanel" tabindex="0"></pre><div class="st"><span id="fname"></span><span>UTF-8</span></div></div><p class="cap" data-i="l3">ตัวอย่างนี้ทำงานบนหน้าเว็บ ไม่ใช่ภาพจากแอพ</p></div>
+<section class="band tint tour" id="tour"><div class="in">
+  <h2 data-i="t0">ดูว่าแอพช่วยงานแบบไหนได้บ้าง</h2>
+  <div class="scenes" role="tablist" id="scenes"></div>
+  <div class="dev mac" id="scene" role="tabpanel"><div class="lid"><div class="screen"><div class="notch"></div><div class="shot" id="shot"></div></div></div><div class="base"></div></div>
+  <div class="about"><div><h3 id="tt"></h3><p id="tp"></p></div><dl id="tk"></dl></div>
 </div></section>
 
-<section class="band" id="first"><div class="in two start">
-  <div><h2 data-i="f0">สิ่งที่เรากำลังทำสำหรับรุ่นแรก</h2><p data-i="f0b">รายการนี้คือแผนงาน ยังไม่ใช่สิ่งที่ใช้ได้แล้ววันนี้ เราจะปรับหน้านี้ให้ตรงกับแอพเมื่อแต่ละส่วนเสร็จ</p><img class="mark" src="img/logo-large.webp" alt="โลโก้ IngUn Text Editor รูปแมวในหน้าต่างโค้ด ถือกระดาษกับดินสอ" width="800" height="800" loading="lazy"></div>
+<section class="band" id="claude"><div class="in two start">
+  <div><h2 data-i="c0">Claude เสนอการแก้ คุณเป็นคนกดอนุญาต</h2><p data-i="c0b">บอกสิ่งที่ต้องการเป็นภาษาไทยได้เลย Claude อ่านไฟล์ในโฟลเดอร์ ค้นหา แก้และสร้างไฟล์ และรันคำสั่งบนคอมพิวเตอร์ได้</p><p><a href="manual#claude" data-i="c0c">วิธีเริ่มใช้ Claude</a></p></div>
   <ul class="facts">
-    <li><svg class="i" aria-hidden="true"><use href="#i-code"/></svg><div><h3 data-i="f1">แก้ไขไฟล์และโค้ด</h3><p data-i="f1b">เปิดไฟล์ข้อความได้โดยไม่จำกัดนามสกุล พร้อมแยกสีตามภาษาโปรแกรม</p></div></li>
-    <li><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><div><h3 data-i="f2">สั่งงาน Claude จากในแอพ</h3><p data-i="f2b">บอกสิ่งที่ต้องการเป็นภาษาไทยหรืออังกฤษ เพื่อให้ช่วยเขียนโค้ดหรือทำงานกับไฟล์</p></div></li>
-    <li><svg class="i" aria-hidden="true"><use href="#i-plug"/></svg><div><h3 data-i="f3">เพิ่มความสามารถด้วยปลั๊กอิน</h3><p data-i="f3b">ติดตั้งเฉพาะสิ่งที่ใช้ ในแนวทางเดียวกับ VS Code</p></div></li>
-    <li><svg class="i" aria-hidden="true"><use href="#i-loop"/></svg><div><h3 data-i="f4">อัปเดตได้ในแอพ</h3><p data-i="f4b">เมื่อมีรุ่นใหม่ แอพจะแจ้งและให้อัปเดตโดยไม่ต้องกลับมาดาวน์โหลดเอง</p></div></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><div><h3 data-i="c1">เห็นก่อนว่าจะแก้ตรงไหน</h3><p data-i="c1b">ทุกการแก้แสดงเทียบก่อนและหลัง บันทึกเมื่อคุณกดอนุญาต และย้อนกลับได้ หรือจะเลือกโหมดแก้ได้เลย หรือวางแผนอย่างเดียวก็ได้</p></div></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><div><h3 data-i="c2">รันคำสั่งและลบไฟล์ต้องถาม</h3><p data-i="c2b">ไม่ว่าใช้โหมดไหน Claude จะขออนุญาตก่อนรันคำสั่งใหม่และก่อนลบไฟล์ทุกครั้ง</p></div></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><div><h3 data-i="c3">ใช้คีย์ Claude API ของคุณเอง</h3><p data-i="c3b">ค่าใช้งานคิดกับบัญชี API ของคุณโดยตรง คีย์เก็บแบบเข้ารหัสในเครื่อง และส่งไปที่ Anthropic เท่านั้น</p></div></li>
   </ul>
 </div></section>
 
-<section class="band tint" id="download"><div class="in"><h2 data-i="d1">ดาวน์โหลด IngUn Text Editor</h2><p class="lead" id="dnote" data-i="d2">ยังไม่มีไฟล์ให้ดาวน์โหลด เมื่อรุ่นแรกพร้อม ปุ่มดาวน์โหลดจะอยู่ตรงนี้</p>
+<section class="band tint" id="languages"><div class="in two">
+  <div><h2 data-i="l1">รู้จัก 903 ภาษา จาก Python ถึง YAML</h2><p data-i="l2">333 ภาษามีสีโค้ดของตัวเอง ที่เหลือใช้สีแบบทั่วไปหรือเพิ่มด้วยปลั๊กอิน บนคอมพิวเตอร์มีตัวช่วยเติมคำและแจ้งจุดผิดสำหรับ TypeScript, JavaScript, HTML, CSS, JSON และ Python มาให้พร้อมใช้</p></div>
+  <div><div class="tool"><div class="tabs" id="tabs" role="tablist"></div><pre class="code" id="sample" role="tabpanel" tabindex="0"></pre><div class="st"><span id="fname"></span><span>UTF-8</span></div></div><p class="cap" data-i="l3">ตัวอย่างนี้ทำงานบนหน้าเว็บ ลองกดเปลี่ยนภาษาได้</p></div>
+</div></section>
+
+<section class="band" id="thai"><div class="in two flip">
+  <div><h2 data-i="e1">ไฟล์ไทยรุ่นเก่า เปิดแล้วยังเป็นภาษาไทย</h2><p data-i="e2">ไฟล์จากโปรแกรมเก่ามักเก็บด้วยรหัส Windows-874 หรือ TIS-620 โปรแกรมที่อ่านผิดรหัสจะเห็นเป็นตัวแปลกๆ แอพอ่านและบันทึกรหัสนี้ได้ และเปลี่ยนเป็น UTF-8 ให้ได้</p></div>
+  <div><div class="tool"><div class="tabs" id="codes" role="group"></div><p class="garble" id="garble" aria-live="polite"></p><div class="st"><span data-i="e3">รายงาน-2545.txt</span><span id="codename"></span></div></div><p class="cap" data-i="e4">ลองอ่านไฟล์เดียวกันด้วยรหัสต่างกัน</p></div>
+</div></section>
+
+<section class="band tint" id="plugins"><div class="in two">
+  <div><h2 data-i="p1">ใช้ปลั๊กอินแบบเดียวกับ VS Code</h2><p data-i="p2">ค้นหาและติดตั้งจาก Open VSX ในแอพ หรือเปิดไฟล์ .vsix ที่มีอยู่ ก่อนติดตั้ง แอพจะบอกว่าปลั๊กอินมีโค้ดหรือไม่ และบอกส่วนที่ใช้ไม่ได้</p></div>
+  <dl class="tool levels"><div><dt data-i="p3">ใช้ได้เต็มที่</dt><dd data-i="p3b">ธีมสี ชุดไอคอนไฟล์ ภาษาและสีโค้ด และ snippet</dd></div><div><dt data-i="p4">ใช้ได้บางส่วน</dt><dd data-i="p4b">ปลั๊กอินที่มีโค้ด เช่น คำสั่ง เติมคำ จัดรูปแบบ และแจ้งปัญหา บน Android ใช้ได้เฉพาะปลั๊กอินที่รองรับเบราว์เซอร์</dd></div><div><dt data-i="p5">ยังใช้ไม่ได้</dt><dd data-i="p5b">ตัวดีบัก แผงด้านข้างหรือหน้าเว็บของปลั๊กอิน โน้ตบุ๊ก และปลั๊กอินที่ Microsoft ให้ใช้เฉพาะ VS Code</dd></div></dl>
+</div></section>
+
+<section class="band" id="features"><div class="in"><h2 data-i="f1">แต่ละระบบทำอะไรได้บ้าง</h2><div class="wide" tabindex="0" role="region" aria-label="ตารางความสามารถ"><table><thead><tr><th data-i="f2">ความสามารถ</th><th>Windows</th><th>Mac</th><th>Linux</th><th>Android</th></tr></thead><tbody id="feat"></tbody></table></div><p class="cap" id="tested" data-i="f3">ตอนนี้ทดสอบจริงแล้วบน Linux ส่วน Windows และ Mac กำลังจะทดสอบ และ Android ยังไม่มีตัวติดตั้ง</p></div></section>
+
+<section class="band tint" id="download"><div class="in"><h2 data-i="d1">ดาวน์โหลด IngUn Text Editor</h2><p class="lead" id="dnote" data-i="d2">รุ่นแรกยังไม่เปิดให้ดาวน์โหลด เมื่อพร้อมแล้ว ลิงก์ของแต่ละไฟล์จะอยู่ตรงนี้</p>
   <div class="plat" id="plat"></div>
+  <p class="cap"><a href="manual#install" data-i="d3">วิธีติดตั้ง และวิธีเปิดครั้งแรกเมื่อเครื่องเตือน</a></p>
 </div></section>
 </main>
-<footer><div class="in"><p>IngUn Text Editor</p><a href="#main" data-i="top">กลับขึ้นบน</a></div></footer>
+<footer><div class="in"><p>IngUn Text Editor</p><a href="manual" data-i="n6">คู่มือใช้งาน</a><a href="#main" data-i="top">กลับขึ้นบน</a></div></footer>
 <script src="release.js"></script>
 <script src="app.js"></script>
 </body>
