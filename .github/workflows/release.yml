@@ -36,7 +36,8 @@ jobs:
         with: { pattern: 'files-*', path: files, merge-multiple: true }
       - name: Publish
         run: |
-          rm -f files/unsigned-test.apk
+          # Without the ANDROID_SIGNING secret there is only an unsigned file, which phones refuse.
+          test -f files/IngUn-Text-Editor-android.apk || { echo '::error::ANDROID_SIGNING is not set'; exit 1; }
           node scripts/release-files.mjs files "$V" > notes.md
           (cd files && sha256sum -- * > SHA256SUMS.txt)
           # Files go up on a draft first, so nobody meets a half-finished release.
