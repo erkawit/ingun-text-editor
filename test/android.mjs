@@ -6,16 +6,20 @@ import path from 'node:path'
 import { _android } from 'playwright-core'
 
 const APK = process.argv[2], PKG = 'com.ingunsofttech.texteditor', SHOTS = process.env.SHOTS
+setTimeout(async () => { console.log('Stopped: took longer than 6 minutes'); console.log(adb('logcat', '-d', '-t', '150')); process.exit(1) }, 360000).unref()
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8' })
 const [device] = await _android.devices()
 assert.ok(device, 'no device')
 adb('install', '-r', APK)
+console.log('installed')
 const text = 'สวัสดีจาก Android\n'
 fs.writeFileSync('/tmp/hello.txt', text)
 adb('push', '/tmp/hello.txt', '/sdcard/Download/hello.txt')
 adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`)
 const view = await device.webView({ pkg: PKG }, { timeout: 60000 })
+console.log('web view found')
 const page = await view.page()
+console.log('page ready')
 page.setDefaultTimeout(60000)
 const errors = []
 page.on('pageerror', (e) => errors.push(e.stack))
