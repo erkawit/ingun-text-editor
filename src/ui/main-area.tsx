@@ -72,7 +72,7 @@ export function EditorArea() {
     <div class="cm-host" ref={host} style={{ display: text ? undefined : 'none' }} />
     {!d && <Welcome />}{d?.kind === 'hex' && <Hex key={d.id} d={d} />}{d?.kind === 'image' && <Picture key={d.id} d={d} />}{d?.kind === 'markdown' && <Preview key={d.id} d={d} />}{d?.kind === 'settings' && <SettingsPage />}
     {d?.kind === 'diff' && <div class="page" key={d.id}><Diff before={d.data.before} after={d.data.after} name={d.data.name} /></div>}
-    {text && s.symbolBar && matchMedia('(pointer: coarse)').matches && <SymbolBar />}
+    {text && s.symbolBar && (platform.kind === 'android' || matchMedia('(pointer: coarse)').matches) && <SymbolBar />}
   </div>
 }
 function SymbolBar() {
