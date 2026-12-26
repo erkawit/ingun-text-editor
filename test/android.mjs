@@ -17,9 +17,11 @@ fs.writeFileSync('/tmp/hello.txt', text)
 adb('push', '/tmp/hello.txt', '/sdcard/Download/hello.txt')
 adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`)
 const errors = []
-let page
+let page, gone
 async function connect() {
-  page = await (await device.webView({ pkg: PKG }, { timeout: 60000 })).page()
+  const view = await device.webView({ pkg: PKG }, { timeout: 60000 })
+  gone = new Promise((r) => view.once('close', r))
+  page = await view.page()
   page.setDefaultTimeout(60000)
   page.on('pageerror', (e) => errors.push(e.stack))
 }
@@ -63,6 +65,7 @@ try {
   // Android may close an app at any moment. What was not saved yet comes back.
   await page.waitForTimeout(3000)
   adb('shell', 'am', 'force-stop', PKG)
+  await gone
   adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`)
   await connect()
   await page.locator('.cm-content', { hasText: 'สวัสดี' }).waitFor()
