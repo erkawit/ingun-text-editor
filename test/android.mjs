@@ -16,13 +16,15 @@ const text = 'สวัสดีจาก Android\n'
 fs.writeFileSync('/tmp/hello.txt', text)
 adb('push', '/tmp/hello.txt', '/sdcard/Download/hello.txt')
 adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`)
-const view = await device.webView({ pkg: PKG }, { timeout: 60000 })
-console.log('web view found')
-const page = await view.page()
-console.log('page ready')
-page.setDefaultTimeout(60000)
 const errors = []
-page.on('pageerror', (e) => errors.push(e.stack))
+let page
+async function connect() {
+  page = await (await device.webView({ pkg: PKG }, { timeout: 60000 })).page()
+  page.setDefaultTimeout(60000)
+  page.on('pageerror', (e) => errors.push(e.stack))
+}
+await connect()
+console.log('page ready')
 const shot = async (n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await device.screenshot({ path: path.join(SHOTS, `${n}.png`) }) } }
 try {
   await page.locator('.rail').waitFor()
@@ -57,6 +59,14 @@ try {
   await shot('android-editor')
   assert.match(await page.locator('.cm-content').innerText(), /สวัสดี/)
   console.log('ok    editor and symbol bar')
+
+  // Android may close an app at any moment. What was not saved yet comes back.
+  await page.waitForTimeout(3000)
+  adb('shell', 'am', 'force-stop', PKG)
+  adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`)
+  await connect()
+  await page.locator('.cm-content', { hasText: 'สวัสดี' }).waitFor()
+  console.log('ok    unsaved work survives the app being closed')
 
   // A file opened from another app, edited and saved back.
   const row = adb('shell', 'content', 'query', '--uri', 'content://media/external/file', '--projection', '_id:_display_name', '--where', `"_display_name='hello.txt'"`)
