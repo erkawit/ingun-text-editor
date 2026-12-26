@@ -169,7 +169,7 @@ exports.activate = (ctx) => {
       const install = async (query, name) => {
         await t.page.locator('.side input[type=search]').fill(query)
         const row = t.page.locator('.side .plug', { has: t.page.locator('h3', { hasText: name }) }).first()
-        await row.locator('button.primary').click()
+        await row.locator('button.primary').click().catch(async (e) => { throw new Error(`${e.message}\n${(await t.page.locator('.side').innerText()).slice(0, 1500)}`) })
         const dialog = t.page.locator('.dialog button.primary')
         await Promise.race([dialog.waitFor().then(() => dialog.click()), t.page.locator('.toast', { hasText: name }).waitFor()])
         await t.page.locator('.toast', { hasText: name }).waitFor({ timeout: 60000 })

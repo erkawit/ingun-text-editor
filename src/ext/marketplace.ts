@@ -16,7 +16,10 @@ const item = (e: any): MarketItem => ({
 })
 export async function searchMarket(query: string, category = ''): Promise<MarketItem[]> {
   const q = new URLSearchParams({ size: '40', sortBy: query ? 'relevance' : 'downloadCount', sortOrder: 'desc', ...(query && { query }), ...(category && { category }) })
-  return (await json(`${API}/-/search?${q}`)).extensions.map(item)
+  // An identifier such as "esbenp.prettier-vscode" is looked up as well; the search itself does not know those.
+  const [found, exact] = await Promise.all([json(`${API}/-/search?${q}`), /^[\w-]+\.[\w-]+$/.test(query) ? details(query).catch(() => null) : null])
+  const list: MarketItem[] = found.extensions.map(item)
+  return exact ? [exact, ...list.filter((x) => x.id !== exact.id)] : list
 }
 export const details = async (id: string): Promise<MarketItem> => { const [ns, ...n] = id.split('.'); return item(await json(`${API}/${encodeURIComponent(ns)}/${encodeURIComponent(n.join('.'))}`)) }
 
