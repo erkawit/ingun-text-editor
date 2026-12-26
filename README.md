@@ -16,7 +16,7 @@ Needs Node.js 22 or newer (24 for the Android tools).
 ```sh
 npm ci
 npm ci --prefix servers      # bundled language servers
-npm run build && npm start   # desktop app
+npm start                    # builds and opens the desktop app
 npm run dev                  # interface only, in a browser, with files in memory
 npm run typecheck
 npm run e2e                  # drives the built app; needs Playwright on the machine
