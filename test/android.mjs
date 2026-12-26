@@ -28,6 +28,13 @@ try {
   await page.locator('.rail').waitFor()
   await shot('android-start')
 
+  // Right after starting, the emulator's network answers with addresses that lead nowhere.
+  for (let i = 0; ; i++) {
+    const problem = await page.evaluate(() => window.Capacitor.Plugins.IngUn.fetch({ url: 'https://api.github.com/zen' }).then(() => null, (e) => e.message))
+    if (!problem) break
+    if (i === 20) throw new Error(`No network: ${problem}`)
+    await page.waitForTimeout(3000)
+  }
   // The native side: secrets, plugin storage, web requests and refusals.
   const r = await page.evaluate(async () => {
     const n = window.Capacitor.Plugins.IngUn, fails = (p) => p.then(() => false, () => true)
@@ -66,6 +73,6 @@ try {
   await page.waitForTimeout(1000)
   assert.deepEqual(errors, [])
   console.log('ok    no errors on the page')
-} catch (e) { await shot('android-failed').catch(() => {}); console.log(e.stack, errors); console.log(adb('logcat', '-d', '-b', 'crash')); console.log(adb('logcat', '-d', '-t', '400', '*:W')); process.exitCode = 1 }
+} catch (e) { await shot('android-failed').catch(() => {}); console.log(e.stack, errors); console.log(adb('logcat', '-d', '-b', 'crash')); console.log(adb('logcat', '-d', '-t', '3000').split('\n').filter((l) => /ingun|chromium|webview|died|lowmemory|lmkd|Killing|DEBUG|capacitor/i.test(l)).slice(-150).join('\n')); process.exitCode = 1 }
 await device.close()
 process.exit()
