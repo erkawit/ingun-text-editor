@@ -78,7 +78,7 @@ export class Uri {
   with(o: any) { return new Uri(o.scheme ?? this.scheme, o.authority ?? this.authority, o.path ?? this.path, o.query ?? this.query, o.fragment ?? this.fragment) }
   toString() {
     if (this.raw) return this.raw
-    const p = this.path.split('/').map(encodeURIComponent).join('/').replace(/^\/([a-zA-Z])%3A/, '/$1:')
+    const p = this.path.split('/').map(encodeURIComponent).join('/').replace(/^\/([a-zA-Z])%3A/, (_, d) => `/${d.toUpperCase()}:`)
     return `${this.scheme}:${this.authority || this.scheme === 'file' ? '//' + this.authority : ''}${p}${this.query ? '?' + encodeURIComponent(this.query) : ''}${this.fragment ? '#' + encodeURIComponent(this.fragment) : ''}`
   }
   toJSON() { return { $mid: 1, scheme: this.scheme, authority: this.authority, path: this.path, query: this.query, fragment: this.fragment, external: this.toString(), fsPath: this.fsPath } }

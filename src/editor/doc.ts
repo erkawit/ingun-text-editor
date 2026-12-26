@@ -41,11 +41,13 @@ export class Doc {
 export function pathToUri(p: string): string {
   if (/^content:|^untitled:/.test(p)) return p
   const s = p.replace(/\\/g, '/')
-  return 'file://' + (s.startsWith('/') ? '' : '/') + s.split('/').map(encodeURIComponent).join('/').replace(/^([a-zA-Z])%3A/, '$1:').replace(/^\/([a-zA-Z])%3A/, '/$1:')
+  return 'file://' + (s.startsWith('/') ? '' : '/') + s.split('/').map(encodeURIComponent).join('/').replace(/^(\/?)([a-zA-Z])%3A/, (_, a, d) => `${a}${d.toUpperCase()}:`)
 }
+/** Servers spell the same address differently (c%3A for C:), so bring theirs to our spelling. */
+export const sameUris = (json: string) => json.replace(/"(file:\/\/[^"\\]*)"/g, (all, u) => { try { return `"${pathToUri(uriToPath(u))}"` } catch { return all } })
 export function uriToPath(uri: string): string {
   if (!uri.startsWith('file:')) return uri
   let p = decodeURIComponent(uri.replace(/^file:\/\//, ''))
-  if (/^\/[a-zA-Z]:/.test(p)) p = p.slice(1).replace(/\//g, '\\')
+  if (/^\/[a-zA-Z]:/.test(p)) p = p[1].toUpperCase() + p.slice(2).replace(/\//g, '\\')
   return p
 }

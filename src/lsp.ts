@@ -9,7 +9,7 @@ import type { ChangeSet, Extension, Text } from '@codemirror/state'
 import DOMPurify from 'dompurify'
 import { platform } from './platform'
 import { ask, folder, load, log, settings, store, tr } from './state'
-import { pathToUri, uriToPath, type Doc } from './editor/doc'
+import { pathToUri, sameUris, uriToPath, type Doc } from './editor/doc'
 import { hooks, reconfigure, shownDoc, view as mainView } from './editor/editor'
 import { SERVERS, serverFor } from './ext/servers'
 import { open } from './files'
@@ -79,7 +79,7 @@ function clientFor(d: Doc): LSPClient | null {
   clients.set(key, client)
   platform.lsp(s.id, root).then((pipe) => {
     const map = new Map<(v: string) => void, true>()
-    pipe.onMessage((m) => { for (const h of map.keys()) h(m) })
+    pipe.onMessage((raw) => { const m = sameUris(raw); for (const h of map.keys()) h(m) })
     pipe.onClose((why) => { log(s.name, `stopped: ${why}\n`); clients.delete(key); failed.add(key); running.value = new Set([...running.peek()].filter((x) => x !== s.id)); client.disconnect(); reconfigure() })
     client.connect({ send: (m) => pipe.send(m), subscribe: (h) => { map.set(h, true) }, unsubscribe: (h) => { map.delete(h) } })
     client.initializing.then(() => { running.value = new Set([...running.peek(), s.id]) }, (e) => log(s.name, `${e?.message ?? e}\n`))

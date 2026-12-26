@@ -53,6 +53,8 @@ function start() {
     if (file !== WEB && !file.startsWith(WEB + path.sep)) return new Response('', { status: 403 })
     return net.fetch(pathToFileURL(file).toString()).catch(() => new Response('', { status: 404 }))
   })
+  // Otherwise a dictionary is fetched from Google at every start.
+  session.defaultSession.setSpellCheckerLanguages([])
   session.defaultSession.setSpellCheckerEnabled(false)
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'clipboard-sanitized-write' || permission === 'clipboard-read'))
   createWindow()

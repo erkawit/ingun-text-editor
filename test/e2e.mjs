@@ -161,6 +161,29 @@ exports.activate = (ctx) => {
     assert.ok(!fs.readdirSync(t.data).some((f) => { const p = path.join(t.data, f); return fs.lstatSync(p).isFile() && fs.readFileSync(p).includes('sk-ant-test') }))
     return t
   },
+  // Uses the real plugin directory, so it runs only where that is asked for.
+  ...(process.env.OPEN_VSX && {
+    async 'plugins from Open VSX'() {
+      const t = await launch(project({ 'a.js': 'const a = {b:1}\n' }))
+      await t.page.keyboard.press(`${t.mod}+Shift+x`)
+      const install = async (query, name) => {
+        await t.page.locator('.side input[type=search]').fill(query)
+        const row = t.page.locator('.side .plug', { has: t.page.locator('h3', { hasText: name }) }).first()
+        await row.locator('button.primary').click()
+        const dialog = t.page.locator('.dialog button.primary')
+        await Promise.race([dialog.waitFor().then(() => dialog.click()), t.page.locator('.toast', { hasText: name }).waitFor()])
+        await t.page.locator('.toast', { hasText: name }).waitFor({ timeout: 60000 })
+      }
+      await install('dracula theme', /Dracula/)
+      await install('esbenp.prettier-vscode', /Prettier/)
+      if (SHOTS) await t.shot('plugins')
+      await t.command('เปลี่ยนธีมสี'); await t.page.locator('.picker input').fill('Dracula'); await t.page.locator('.picks .on', { hasText: 'Dracula' }).waitFor(); await t.page.keyboard.press('Enter')
+      await until('theme', () => t.page.locator('body').evaluate((e) => getComputedStyle(e).backgroundColor === 'rgb(40, 42, 54)'))
+      await t.open('a.js'); await t.page.keyboard.press('Alt+Shift+f')
+      await until('formatted', async () => /\{ b: 1 \}/.test(await t.text()))
+      return t
+    },
+  }),
   async 'a new version is announced'() {
     const srv = http.createServer((q, r) => { if (/latest.*\.yml/.test(q.url)) r.end('version: 9.9.9\nfiles:\n  - url: x.AppImage\n    sha512: AAAA\n    size: 4\npath: x.AppImage\nsha512: AAAA\nreleaseDate: "2026-12-26T00:00:00.000Z"\n'); else { r.statusCode = 404; r.end() } })
     await new Promise((r) => srv.listen(0, '127.0.0.1', r))

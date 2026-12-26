@@ -2,6 +2,8 @@
 const name = (os, ext = '${ext}') => `IngUn-Text-Editor-${os}.${ext}`
 // Linux tools each spell the architecture their own way (amd64, x86_64), so name it here.
 const linuxArch = process.arch
+const fs = require('node:fs')
+const path = require('node:path')
 module.exports = {
   appId: 'com.ingunsofttech.texteditor',
   productName: 'IngUn Text Editor',
@@ -13,6 +15,8 @@ module.exports = {
   electronLanguages: ['en-US', 'en', 'th'],
   // node-pty uses the stable Node ABI: its own prebuilt or npm-built files work as they are.
   npmRebuild: false,
+  // The npm package ships this Mac helper without its execute permission, and no terminal opens without it.
+  afterPack: ({ appOutDir }) => { for (const f of fs.readdirSync(appOutDir, { recursive: true })) if (path.basename(f) === 'spawn-helper') fs.chmodSync(path.join(appOutDir, f), 0o755) },
   publish: { provider: 'github', owner: 'erkawit', repo: 'ingun-text-editor' },
   win: { target: [{ target: 'nsis', arch: ['x64', 'arm64'] }], icon: 'build/icon.ico', artifactName: name('windows-${arch}') },
   nsis: { oneClick: false, perMachine: false, allowToChangeInstallationDirectory: true, buildUniversalInstaller: false, include: 'build/installer.nsh', deleteAppDataOnUninstall: false },
