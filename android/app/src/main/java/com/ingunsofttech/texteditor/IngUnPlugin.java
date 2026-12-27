@@ -109,7 +109,7 @@ public class IngUnPlugin extends Plugin {
         }
         JSArray out = new JSArray();
         for (Uri u : uris) {
-            if (!"content".equals(u.getScheme())) continue;
+            if (!"content".equals(u.getScheme()) || own(u)) continue;
             keep(u, intent.getFlags());
             JSObject e = entry(u, nameOf(u), false);
             if (listening) out.put(e); else waiting.add(e);
@@ -204,10 +204,14 @@ public class IngUnPlugin extends Plugin {
         return last == null ? "file" : last.substring(last.lastIndexOf('/') + 1);
     }
 
+    private static boolean own(Uri u) {
+        return u.getAuthority() != null && u.getAuthority().startsWith("com.ingunsofttech.");
+    }
+
     private static Uri uri(PluginCall call, String key) throws IOException {
         Uri u = Uri.parse(call.getString(key, ""));
         // Only documents: the web side must not reach the app's private files this way.
-        if (!"content".equals(u.getScheme()) || (u.getAuthority() != null && u.getAuthority().startsWith("com.ingunsofttech."))) throw new IOException("Bad address");
+        if (!"content".equals(u.getScheme()) || own(u)) throw new IOException("Bad address");
         return u;
     }
 
@@ -452,7 +456,8 @@ public class IngUnPlugin extends Plugin {
                 if (!want.equalsIgnoreCase(sha256(apk))) { apk.delete(); throw new IOException("The download does not match its checksum and was deleted"); }
             }
             Uri u = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
-            getActivity().startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+            // Only Android's installer answers this. ACTION_VIEW also reaches apps that open files, this one included.
+            getActivity().startActivity(new Intent(Intent.ACTION_INSTALL_PACKAGE).setDataAndType(u, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
             return null;
         });
     }
