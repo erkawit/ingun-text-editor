@@ -1,7 +1,7 @@
 {
   "name": "ingun-text-editor",
   "productName": "IngUn Text Editor",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Text and code editor for Windows, Mac, Linux and Android, with plugins and Claude built in",
   "author": "IngUn Soft Tech <noreply@users.noreply.github.com>",
   "homepage": "https://ingun-text-editor.vercel.app",
@@ -28,6 +28,7 @@
     "@codemirror/search": "^6.7.3",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.5",
+    "@electron/asar": "^3.4.1",
     "@fontsource-variable/anuphan": "^6.0.0",
     "@fontsource-variable/jetbrains-mono": "^6.0.0",
     "@preact/preset-vite": "^2.10.6",

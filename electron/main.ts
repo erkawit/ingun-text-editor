@@ -3,15 +3,15 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { Worker } from 'node:worker_threads'
 import type { IPty } from 'node-pty'
 import { SKIP, safeParts } from '../src/platform/walk'
 import { SERVERS } from '../src/ext/servers'
+import { isSetup, runSetup } from './setup'
 import { setupUpdates } from './updates'
+import { serveWeb, WEB } from './web'
 
 const DEV = process.env.INGUN_DEV_URL
-const WEB = path.join(__dirname, '../web')
 if (process.env.INGUN_USER_DATA) app.setPath('userData', process.env.INGUN_USER_DATA)
 // Chromium would otherwise fetch components of its own that this app has no use for.
 app.commandLine.appendSwitch('disable-component-update')
@@ -36,7 +36,8 @@ function handOver(paths: string[]) {
 }
 app.on('open-file', (e, p) => { e.preventDefault(); handOver([p]) })
 
-if (!app.requestSingleInstanceLock()) app.quit()
+if (isSetup()) void runSetup()
+else if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.on('second-instance', (_e, argv, cwd) => {
     if (win) { if (win.isMinimized()) win.restore(); win.focus() } else createWindow()
@@ -47,12 +48,7 @@ else {
 }
 
 function start() {
-  protocol.handle('app', async (req) => {
-    const rel = decodeURIComponent(new URL(req.url).pathname)
-    const file = path.normalize(path.join(WEB, rel === '/' ? 'index.html' : rel))
-    if (file !== WEB && !file.startsWith(WEB + path.sep)) return new Response('', { status: 403 })
-    return net.fetch(pathToFileURL(file).toString()).catch(() => new Response('', { status: 404 }))
-  })
+  serveWeb()
   // Otherwise a dictionary is fetched from Google at every start.
   session.defaultSession.setSpellCheckerLanguages([])
   session.defaultSession.setSpellCheckerEnabled(false)
@@ -142,12 +138,35 @@ const lsps = new Map<number, ChildProcess>()
 let exthost: UtilityProcess | null = null
 const serverDir = app.isPackaged ? path.join(process.resourcesPath, 'servers') : path.join(__dirname, '../../servers')
 
+/** Copies a folder out of an archive. */
+async function unpack(from: string, to: string) {
+  await fs.promises.mkdir(to, { recursive: true })
+  for (const f of await fs.promises.readdir(from, { withFileTypes: true })) {
+    if (f.isDirectory()) await unpack(path.join(from, f.name), path.join(to, f.name))
+    else await fs.promises.writeFile(path.join(to, f.name), await fs.promises.readFile(path.join(from, f.name)))
+  }
+}
+/** Pyright reads its thousands of small files only from a real folder. They are unpacked when Python
+ *  is first used, so that installing the app stays quick for everyone. */
+let pyright: Promise<string> | null = null
+const pyrightDir = () => pyright ??= (async () => {
+  const from = path.join(`${serverDir}.asar`, 'node_modules/pyright'), all = path.join(app.getPath('userData'), 'servers')
+  const name = `pyright-${JSON.parse(await fs.promises.readFile(path.join(from, 'package.json'), 'utf8')).version}`, to = path.join(all, name)
+  if (!fs.existsSync(to)) {
+    await fs.promises.rm(all, { recursive: true, force: true }).catch(() => {})
+    await unpack(from, `${to}.new`)
+    await fs.promises.rename(`${to}.new`, to)
+  }
+  return to
+})().catch((e) => { pyright = null; throw e })
+
 async function serverCommand(id: string): Promise<{ file: string; args: string[]; env?: NodeJS.ProcessEnv } | null> {
   const s = SERVERS.find((x) => x.id === id)
   if (!s) return null
   if (s.bundled) {
-    const js = path.join(serverDir, 'node_modules', s.bundled)
-    if (fs.existsSync(js)) return { file: process.execPath, args: [js, ...s.args], env: { ELECTRON_RUN_AS_NODE: '1' } }
+    const js = [serverDir, `${serverDir}.asar`].map((d) => path.join(d, 'node_modules', s.bundled!)).find((f) => fs.existsSync(f))
+    if (js && app.isPackaged && s.id === 'python') return { file: process.execPath, args: [path.join(await pyrightDir(), path.basename(js)), ...s.args], env: { ELECTRON_RUN_AS_NODE: '1' } }
+    if (js) return { file: process.execPath, args: [js, ...s.args], env: { ELECTRON_RUN_AS_NODE: '1' } }
   }
   const file = await which(s.command)
   return file ? { file, args: s.args } : null
