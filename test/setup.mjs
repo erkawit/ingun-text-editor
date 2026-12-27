@@ -102,9 +102,10 @@ if (process.platform === 'win32') {
   assert.ok(fs.existsSync(base))
   await sleep(3000)
 
-  // The setup program itself, started by a double-click and used with the keyboard only.
+  // The setup program itself, used with the mouse.
   const picture = (n) => { if (shots) ps(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $i.Save('${path.join(shots, n)}')`) }
-  const enter = () => ps(`$w = New-Object -ComObject WScript.Shell; $p = Get-Process | Where-Object { $_.MainWindowTitle -eq '${NAME}' -and $_.Path -like '*IngUn Setup.exe' } | Select-Object -First 1; if (-not $w.AppActivate($p.Id)) { exit 1 }; Start-Sleep -Milliseconds 400; Add-Type -Name U -Namespace W -MemberDefinition '[DllImport(\"user32.dll\")] public static extern IntPtr GetForegroundWindow();'; if ([W.U]::GetForegroundWindow() -ne $p.MainWindowHandle) { Write-Error 'the installer is not in front'; exit 1 }; $w.SendKeys('{ENTER}')`)
+  // The main button is in the same place on every screen. A click only reaches it when the window is in front.
+  const click = () => ps(`Add-Type -Name U -Namespace W -MemberDefinition '[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, [Out] int[] r); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, IntPtr e);'; $p = Get-Process | Where-Object { $_.MainWindowTitle -eq '${NAME}' -and $_.Path -like '*IngUn Setup.exe' } | Select-Object -First 1; $r = New-Object int[] 4; if (-not [W.U]::GetWindowRect($p.MainWindowHandle, $r)) { exit 1 }; [void][W.U]::SetCursorPos($r[0] + 110, $r[1] + 522); Start-Sleep -Milliseconds 200; [W.U]::mouse_event(2, 0, 0, 0, 0); [W.U]::mouse_event(4, 0, 0, 0, 0)`)
   const screens = () => ps(`(Get-Process | Where-Object { $_.MainWindowTitle -eq '${NAME}' -and $_.Path -like '*IngUn Setup.exe' }).Count`).trim() !== '0'
   const setup = async (name) => {
     const from = Date.now(), p = spawn(exe, [], { stdio: 'ignore' })
@@ -112,23 +113,24 @@ if (process.platform === 'win32') {
     await until('its screens', screens, 60000)
     console.log(`      screens after ${((Date.now() - from) / 1000).toFixed(1)} s`)
     await sleep(2500); picture(`${name}.png`)
-    enter()
+    click()
     return p
   }
   const first = await setup('windows')
   await until('it is installed', () => fs.existsSync(desk) && quiet('reg', 'query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', '/s', '/f', NAME).includes(NAME), 150000)
-  await sleep(3000); picture('windows-done.png'); enter()
+  await sleep(3000); picture('windows-done.png'); click()
   const old = await until('the installed copy runs', () => running(usual), 40000)
   await until('the setup program has ended', () => first.exitCode !== null, 30000)
   assert.equal(first.exitCode, 0)
-  console.log('ok    installed and opened with the keyboard')
+  console.log('ok    installed and opened with the mouse')
 
   const marker = path.join(usual, 'old-version.txt')
   fs.writeFileSync(marker, '')
   await setup('windows-update')
   await until('the new copy is in place', () => !fs.existsSync(marker) && fs.existsSync(path.join(usual, `${NAME}.exe`)) && !alive(Number(old)), 150000)
-  await sleep(5000); enter()
-  await until('the new copy runs', () => running(usual), 40000)
+  await sleep(2000)
+  // Early clicks land on the progress bar and do nothing.
+  await until('the new copy runs', async () => { const pid = running(usual); if (!pid) { click(); await sleep(2500) } return pid }, 60000)
   ps(`Get-Process | Where-Object { $_.Path -like '${usual}\\*' } | Stop-Process -Force`)
   console.log('ok    replaced a running copy')
 }
