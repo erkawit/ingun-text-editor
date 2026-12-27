@@ -3,7 +3,7 @@
 // The file names stay the same in every version, so the links always give the newest release.
 window.RELEASE = {
   published: true,
-  version: "1.0.1",
+  version: "1.1.0",
   repo: "https://github.com/erkawit/ingun-text-editor",
   base: "https://github.com/erkawit/ingun-text-editor/releases/latest/download/IngUn-Text-Editor-",
   // [label in Thai, label in English, end of the file name]. The first file is the main button.
