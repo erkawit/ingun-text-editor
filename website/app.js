@@ -14,7 +14,7 @@ const EN = {
   e1: "Old Thai files still open in Thai", e2: "Files from older programs are often stored as Windows-874 or TIS-620. Read with the wrong encoding, they turn into odd symbols. The app reads and saves this encoding, and can convert it to UTF-8.", e3: "report-2002.txt", e4: "Read the same file with different encodings",
   p1: "Uses the same kind of plugins as VS Code", p2: "Find and install them from Open VSX inside the app, or open a .vsix file you have. Before installing, the app says whether a plugin contains code and which parts will not work.",
   p3: "Fully supported", p3b: "Colour themes, file icons, languages with their colours, and snippets", p4: "Partly supported", p4b: "Plugins with code, such as commands, completion, formatting and problem reports. On Android, only those made to run in a browser", p5: "Not supported yet", p5b: "Debuggers, side panels or web pages from plugins, notebooks, and plugins Microsoft allows only in VS Code",
-  f1: "What works on each system", f2: "Feature", f3: "So far the app has been tested on Linux. Windows and Mac are tested next, and Android has no installer yet.",
+  f1: "What works on each system", f2: "Feature", f3: "The released app is tested automatically on Windows, Mac and Linux. The Android version is coming soon.",
   d1: "Download IngUn Text Editor", d2: "The first version is not out yet. When it is, the link for each file will be here.", d3: "How to install, and what to do if your computer warns you"
 };
 const nodes = [...document.querySelectorAll("[data-i]")], TH = {};
@@ -121,6 +121,7 @@ const CODES = [["Western", asLatin, "Windows-1252"], ["UTF-8", asLatin.replace(/
 const read = i => { [...$("codes").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i)); $("garble").textContent = CODES[i][1]; $("codename").textContent = CODES[i][2] };
 $("codes").append(...CODES.map(([n], i) => { const b = el("button", "", n); b.type = "button"; b.onclick = () => read(i); return b })); read(0);
 
+const ready = p => R.published && !p.soon;
 const url = f => R.base + f[2];
 const link = (p, f, text) => { const a = el("a", "btn"); a.href = url(f); a.append(icon("down"), text); return a };
 const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
@@ -129,14 +130,14 @@ const render = () => {
   root.lang = lang; nodes.forEach(n => n.textContent = L(TH, EN)[n.dataset.i]);
   $("lang").textContent = L("English", "ไทย"); $("lang").lang = L("en", "th"); themeLabel();
   show(now); act(scene);
-  const wait = el("p", "wait"); wait.append(icon("clock"), L("กำลังเตรียมรุ่นแรกให้ดาวน์โหลด", "The first version is being prepared"));
-  $("herodl").replaceChildren(...(R.published ? R.platforms.map(p => { const a = el("a", "btn"); a.href = "#" + p.id; a.append(icon("down"), p.name); return a }) : [wait])); $("dnote").hidden = R.published;
+  const wait = text => { const p = el("p", "wait"); p.append(icon("clock"), text); return p };
+  $("herodl").replaceChildren(...(R.published ? R.platforms.map(p => { if (!ready(p)) return wait(p.name + L(" เร็วๆ นี้", " coming soon")); const a = el("a", "btn"); a.href = "#" + p.id; a.append(icon("down"), p.name); return a }) : [wait(L("กำลังเตรียมรุ่นแรกให้ดาวน์โหลด", "The first version is being prepared"))])); $("dnote").hidden = R.published;
   $("plat").replaceChildren(...R.platforms.map(p => {
     const c = el("div", "card"), list = el("ul"); c.id = p.id;
-    c.append(el("h3", "", p.name), el("p", "", (R.published ? L("รุ่น ", "Version ") + R.version + ", " : "") + p.requires));
+    c.append(el("h3", "", p.name), el("p", "", (ready(p) ? L("รุ่น ", "Version ") + R.version + ", " : R.published ? L("เร็วๆ นี้ ใช้กับ ", "Coming soon, for ") : "") + p.requires));
     const name = f => L(f[0], f[1]);
-    if (R.published) { const d = el("div", "dl"); d.append(link(p, p.files[0], name(p.files[0]))); c.append(d) }
-    list.append(...p.files.slice(R.published ? 1 : 0).map(f => { const li = el("li"); if (R.published) { const a = el("a", "", name(f)); a.href = url(f); li.append(a) } else li.textContent = name(f); return li }));
+    if (ready(p)) { const d = el("div", "dl"); d.append(link(p, p.files[0], name(p.files[0]))); c.append(d) }
+    list.append(...p.files.slice(ready(p) ? 1 : 0).map(f => { const li = el("li"); if (ready(p)) { const a = el("a", "", name(f)); a.href = url(f); li.append(a) } else li.textContent = name(f); return li }));
     if (list.children.length) c.append(list); return c;
   }));
   $("feat").replaceChildren(...R.features.map(([th, en, ...has]) => { const tr = el("tr"); tr.append(el("td", "", L(th, en)), ...has.map(v => el("td", v === true ? "y" : "n", v === true ? L("ได้", "Yes") : v ? L("บางส่วน", "Partly") : L("ไม่ได้", "No")))); return tr }));

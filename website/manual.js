@@ -38,7 +38,7 @@ const keyText = s => device !== "mac" ? s : ({ "Ctrl+Tab": "⌃Tab", "Ctrl+Shift
 const here = p => p.split(" ").some(x => x === device || x === "pc" && device !== "android");
 /* [[Ctrl+F]] is a key, {{Copy}} a button in the app. */
 const inline = s => s.replace(/\[\[(.+?)\]\]/g, (_, k) => `<kbd>${keyText(k)}</kbd>`).replace(/\{\{(.+?)\}\}/g, `<b class="ui">$1</b>`);
-const plain = s => { const d = new DOMParser().parseFromString(inline(s), "text/html"); d.querySelectorAll("[data-p]").forEach(e => { if (!here(e.dataset.p)) e.remove() }); if (window.RELEASE.published) d.querySelectorAll("[data-unreleased]").forEach(e => e.remove()); return d.body };
+const plain = s => { const d = new DOMParser().parseFromString(inline(s), "text/html"); d.querySelectorAll("[data-p]").forEach(e => { if (!here(e.dataset.p)) e.remove() }); if (window.RELEASE.published && !window.RELEASE.platforms.find(p => p.id === device).soon) d.querySelectorAll("[data-unreleased]").forEach(e => e.remove()); return d.body };
 
 const picture = f => {
   const n = f.dataset.shot, phone = n.startsWith("phone"), fr = el("div", "fr"), m = new Image(...(phone ? [820, 1711] : [1600, 1000]));
