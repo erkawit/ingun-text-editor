@@ -4,7 +4,7 @@ const EN = {
   skip: "Skip to content", n0: "The app", n1: "Languages", n2: "Plugins", n3: "Download", n4: "Claude", n5: "User guide", n6: "User guide", top: "Back to top",
   h1: "Edit files, write code, and let Claude help",
   sub: "IngUn Text Editor opens files of any type, knows 903 languages, and lets Claude change the work in your folder. For Windows, Mac, Linux and Android.",
-  cap: "Real screenshots with sample files, shown in Thai. The phone picture is the layout Android will use.",
+  cap: "Real screenshots with sample files, shown in Thai. The phone picture is the layout on Android.",
   t0: "See what the app can do for you",
   c0: "Claude suggests the change. You allow it.", c0b: "Say what you need in your own words. Claude can read the files in your folder, search them, change and create files, and run commands on a computer.", c0c: "How to start with Claude",
   c1: "See every change first", c1b: "Each edit is shown before and after, saved when you allow it, and can be undone. You can also let Claude edit freely, or only plan.",
@@ -14,7 +14,7 @@ const EN = {
   e1: "Old Thai files still open in Thai", e2: "Files from older programs are often stored as Windows-874 or TIS-620. Read with the wrong encoding, they turn into odd symbols. The app reads and saves this encoding, and can convert it to UTF-8.", e3: "report-2002.txt", e4: "Read the same file with different encodings",
   p1: "Uses the same kind of plugins as VS Code", p2: "Find and install them from Open VSX inside the app, or open a .vsix file you have. Before installing, the app says whether a plugin contains code and which parts will not work.",
   p3: "Fully supported", p3b: "Colour themes, file icons, languages with their colours, and snippets", p4: "Partly supported", p4b: "Plugins with code, such as commands, completion, formatting and problem reports. On Android, only those made to run in a browser", p5: "Not supported yet", p5b: "Debuggers, side panels or web pages from plugins, notebooks, and plugins Microsoft allows only in VS Code",
-  f1: "What works on each system", f2: "Feature", f3: "The released app is tested automatically on Windows, Mac and Linux. The Android version is coming soon.",
+  f1: "What works on each system", f2: "Feature", f3: "The released app is tested automatically on Windows, Mac and Linux. The Android version is tested on an Android 14 emulator.",
   d1: "Download IngUn Text Editor", d2: "The first version is not out yet. When it is, the link for each file will be here.", d3: "How to install, and what to do if your computer warns you"
 };
 const nodes = [...document.querySelectorAll("[data-i]")], TH = {};
