@@ -82,6 +82,22 @@ try {
     console.log('ok    file from another app')
   } else console.log('skip  file from another app: not indexed by the emulator')
 
+  // An update goes to Android's installer, and no app that opens files gets in between.
+  const apk = await page.evaluate(async () => {
+    const n = window.Capacitor.Plugins.IngUn, r = await n.fetch({ url: 'https://github.com/erkawit/ingun-text-editor/releases/latest/download/latest-android.json' })
+    const latest = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0))))
+    await n.update(latest)
+    return latest.version
+  })
+  await page.waitForTimeout(4000)
+  await shot('android-update')
+  const front = /(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:].*/.exec(adb('shell', 'dumpsys', 'activity', 'activities'))?.[0] ?? ''
+  assert.match(front, /packageinstaller|com\.android\.settings/, front)
+  assert.doesNotMatch(adb('shell', 'cmd', 'package', 'query-activities', '--brief', '-a', 'android.intent.action.VIEW', '-d', 'content://x/a.apk', '-t', 'application/vnd.android.package-archive'), /ingunsofttech/)
+  console.log(`ok    update to ${apk} opens the installer: ${front.trim()}`)
+  adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+  await page.waitForTimeout(1000)
+
   adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
   await page.waitForTimeout(1000)
   assert.deepEqual(errors, [])

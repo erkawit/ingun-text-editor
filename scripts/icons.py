@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 root = pathlib.Path(__file__).resolve().parent.parent
 logo = Image.open(root / "assets/logo.png").convert("RGBA")
 # The shield is everything above the word mark; drop faint stray pixels around it.
-mark = logo.crop((0, 0, logo.width, 945))
+mark = logo.crop((0, 0, logo.width, 812))
 mark = mark.crop(mark.getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox())
 
 
