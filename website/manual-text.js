@@ -219,11 +219,13 @@ en: { t: "Make it yours", s: "Theme, text, language and shortcuts", b: `
 th: { t: "อัปเดตแอพ", s: "แอพบอกเองเมื่อมีรุ่นใหม่", b: `
 <h2>อัปเดตในแอพ</h2><p>แอพตรวจหารุ่นใหม่ตอนเปิด ถ้ามี <span data-p="pc">จะเห็นปุ่มที่แถบล่าง</span><span data-p="android">ให้ดูที่หัวข้อ {{เกี่ยวกับ}} ในตั้งค่า</span> จะตรวจเองก็ได้ที่ {{ตั้งค่า}} หัวข้อ {{เกี่ยวกับ}} แล้วกด {{ตรวจหาอัปเดต}}</p>
 <ol class="steps"><li>อ่านว่ามีอะไรเปลี่ยน แล้วกด {{ดาวน์โหลดและอัปเดต}}</li><li data-p="windows linux">เมื่อโหลดเสร็จ กด {{เปิดใหม่และอัปเดต}} งานที่ยังไม่บันทึกจะยังอยู่</li><li data-p="mac">เมื่อโหลดเสร็จ หน้าต่างจะเปิดขึ้น ดับเบิลคลิกไอคอนแอพ แล้วกด {{อัปเดต}}</li><li data-p="android">เมื่อโหลดเสร็จ ยืนยันการติดตั้งในหน้าต่างของ Android</li></ol>
+<div class="warn" data-p="android"><b>ใช้รุ่น 1.0.1 หรือ 1.1.0 อยู่</b>ปุ่มอัปเดตในสองรุ่นนี้ใช้ไม่ได้ ให้โหลดไฟล์ APK จาก<a href="/#download">หน้าดาวน์โหลด</a>แล้วติดตั้งทับหนึ่งครั้ง ไฟล์งานและการตั้งค่ายังอยู่ครบ ถ้า Android ถามว่าจะเปิดด้วยแอพไหน เลือก {{ตัวติดตั้งแพ็กเกจ}}</div>
 <p data-p="linux">ถ้าใช้รุ่น .tar.gz แอพจะพาไปหน้าดาวน์โหลดแทน</p>
 <h2>ไม่อยากให้ตรวจเอง</h2><p>ปิด {{ตรวจหาอัปเดตเมื่อเปิดแอพ}} ในหัวข้อเดียวกัน</p>` },
 en: { t: "Update the app", s: "The app tells you about new versions", b: `
 <h2>Update inside the app</h2><p>The app looks for a new version when it starts. If there is one, <span data-p="pc">a button appears in the bar at the bottom.</span><span data-p="android">you will find it under {{About}} in the settings.</span> To look yourself, open {{Settings}}, go to {{About}} and press {{Check for updates}}.</p>
 <ol class="steps"><li>Read what changed and press {{Download and update}}.</li><li data-p="windows linux">When it has downloaded, press {{Restart and update}}. Unsaved work is kept.</li><li data-p="mac">When it has downloaded, a window opens. Double-click the app icon and press {{Update}}.</li><li data-p="android">When it has downloaded, confirm the installation in the Android window.</li></ol>
+<div class="warn" data-p="android"><b>If you have version 1.0.1 or 1.1.0</b>The update button does not work in these two. Get the APK file from the <a href="/#download">download page</a> and install it over the old app once. Your files and settings stay. If Android asks which app should open it, choose {{Package installer}}.</div>
 <p data-p="linux">If you use the .tar.gz version, the app takes you to the download page instead.</p>
 <h2>Stop it checking by itself</h2><p>Turn off {{Check for updates at start}} in the same place.</p>` } },
 
