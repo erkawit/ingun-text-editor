@@ -138,12 +138,35 @@ const lsps = new Map<number, ChildProcess>()
 let exthost: UtilityProcess | null = null
 const serverDir = app.isPackaged ? path.join(process.resourcesPath, 'servers') : path.join(__dirname, '../../servers')
 
+/** Copies a folder out of an archive. */
+async function unpack(from: string, to: string) {
+  await fs.promises.mkdir(to, { recursive: true })
+  for (const f of await fs.promises.readdir(from, { withFileTypes: true })) {
+    if (f.isDirectory()) await unpack(path.join(from, f.name), path.join(to, f.name))
+    else await fs.promises.writeFile(path.join(to, f.name), await fs.promises.readFile(path.join(from, f.name)))
+  }
+}
+/** Pyright reads its thousands of small files only from a real folder. They are unpacked when Python
+ *  is first used, so that installing the app stays quick for everyone. */
+let pyright: Promise<string> | null = null
+const pyrightDir = () => pyright ??= (async () => {
+  const from = path.join(`${serverDir}.asar`, 'node_modules/pyright'), all = path.join(app.getPath('userData'), 'servers')
+  const name = `pyright-${JSON.parse(await fs.promises.readFile(path.join(from, 'package.json'), 'utf8')).version}`, to = path.join(all, name)
+  if (!fs.existsSync(to)) {
+    await fs.promises.rm(all, { recursive: true, force: true }).catch(() => {})
+    await unpack(from, `${to}.new`)
+    await fs.promises.rename(`${to}.new`, to)
+  }
+  return to
+})().catch((e) => { pyright = null; throw e })
+
 async function serverCommand(id: string): Promise<{ file: string; args: string[]; env?: NodeJS.ProcessEnv } | null> {
   const s = SERVERS.find((x) => x.id === id)
   if (!s) return null
   if (s.bundled) {
-    const js = path.join(serverDir, 'node_modules', s.bundled)
-    if (fs.existsSync(js)) return { file: process.execPath, args: [js, ...s.args], env: { ELECTRON_RUN_AS_NODE: '1' } }
+    const js = [serverDir, `${serverDir}.asar`].map((d) => path.join(d, 'node_modules', s.bundled!)).find((f) => fs.existsSync(f))
+    if (js && app.isPackaged && s.id === 'python') return { file: process.execPath, args: [path.join(await pyrightDir(), path.basename(js)), ...s.args], env: { ELECTRON_RUN_AS_NODE: '1' } }
+    if (js) return { file: process.execPath, args: [js, ...s.args], env: { ELECTRON_RUN_AS_NODE: '1' } }
   }
   const file = await which(s.command)
   return file ? { file, args: s.args } : null

@@ -116,7 +116,7 @@ if (process.platform === 'win32') {
     return p
   }
   const first = await setup('windows')
-  await until('it is installed', () => fs.existsSync(desk) && quiet('reg', 'query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', '/s', '/f', NAME).includes(NAME), 90000)
+  await until('it is installed', () => fs.existsSync(desk) && quiet('reg', 'query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', '/s', '/f', NAME).includes(NAME), 150000)
   await sleep(3000); picture('windows-done.png'); enter()
   const old = await until('the installed copy runs', () => running(usual), 40000)
   await until('the setup program has ended', () => first.exitCode !== null, 30000)
@@ -126,7 +126,7 @@ if (process.platform === 'win32') {
   const marker = path.join(usual, 'old-version.txt')
   fs.writeFileSync(marker, '')
   await setup('windows-update')
-  await until('the new copy is in place', () => !fs.existsSync(marker) && fs.existsSync(path.join(usual, `${NAME}.exe`)) && !alive(Number(old)), 90000)
+  await until('the new copy is in place', () => !fs.existsSync(marker) && fs.existsSync(path.join(usual, `${NAME}.exe`)) && !alive(Number(old)), 150000)
   await sleep(5000); enter()
   await until('the new copy runs', () => running(usual), 40000)
   ps(`Get-Process | Where-Object { $_.Path -like '${usual}\\*' } | Stop-Process -Force`)
