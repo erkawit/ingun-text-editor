@@ -53,7 +53,7 @@ en: { t: "Welcome", h: "Hello! Let’s write something together", s: "Short page
 
 { id: "install", g: "start", mood: "open",
 th: { t: "ติดตั้งแอพ", s: "เลือกไฟล์ให้ตรงกับเครื่อง แล้วเปิดครั้งแรก", b: `
-<div class="warn" data-unreleased><b>รุ่นแรกยังไม่เปิดให้ดาวน์โหลด</b>ขั้นตอนด้านล่างใช้ได้เมื่อมีไฟล์ใน<a href="/#download">หน้าดาวน์โหลด</a>แล้ว</div>
+<div class="warn" data-unreleased><b>รุ่นสำหรับเครื่องนี้ยังไม่เปิดให้ดาวน์โหลด</b>ขั้นตอนด้านล่างใช้ได้เมื่อมีไฟล์ใน<a href="/#download">หน้าดาวน์โหลด</a>แล้ว</div>
 <h2>ดาวน์โหลดและติดตั้ง</h2>
 <div data-p="windows"><ol class="steps"><li>เปิด<a href="/#download">หน้าดาวน์โหลด</a> แล้วเลือกไฟล์ของ Windows เครื่องทั่วไปใช้ x64</li><li>เปิดไฟล์ที่ดาวน์โหลดมา ถ้ามีหน้าต่างสีน้ำเงินเตือน ให้กด {{More info}} แล้วกด {{Run anyway}}</li><li>ทำตามตัวติดตั้งจนเสร็จ แล้วเปิดแอพ</li></ol><p>ใช้กับ Windows 10 หรือ 11</p></div>
 <div data-p="mac"><ol class="steps"><li>เปิด<a href="/#download">หน้าดาวน์โหลด</a> เลือก Apple silicon ถ้าเครื่องใช้ชิป M1 ขึ้นไป หรือเลือก Intel ถ้าเป็นเครื่องรุ่นก่อนหน้า</li><li>เปิดไฟล์ .dmg แล้วลากแอพไปวางใน Applications</li><li>ถ้า Mac ไม่ให้เปิด ไปที่ {{System Settings}} เลือก {{Privacy &amp; Security}} เลื่อนลงแล้วกด {{Open Anyway}}</li></ol></div>
@@ -61,7 +61,7 @@ th: { t: "ติดตั้งแอพ", s: "เลือกไฟล์ให
 <div data-p="android"><ol class="steps"><li>เปิด<a href="/#download">หน้าดาวน์โหลด</a>บนมือถือ แล้วแตะไฟล์ APK</li><li>แตะไฟล์ที่โหลดเสร็จ ถ้าเครื่องถาม ให้อนุญาตเบราว์เซอร์ติดตั้งแอพ ปิดสิทธิ์นี้ได้หลังติดตั้งเสร็จ</li><li>เปิดแอพ</li></ol><p>ใช้กับ Android 8 ขึ้นไป</p></div>
 <h2 data-p="windows mac">ทำไมเครื่องจึงเตือน</h2><p data-p="windows mac">ตัวติดตั้งยังไม่มีใบรับรองจาก Microsoft หรือ Apple เครื่องจึงยังไม่รู้จักผู้เผยแพร่ คำเตือนนี้ไม่ได้แปลว่าพบไวรัส ให้เปิดเฉพาะไฟล์ที่ได้จากหน้าดาวน์โหลดของเรา</p>` },
 en: { t: "Install the app", s: "Choose the right file, then open it the first time", b: `
-<div class="warn" data-unreleased><b>The first version is not out yet</b>These steps apply once the files are on the <a href="/#download">download page</a>.</div>
+<div class="warn" data-unreleased><b>The version for this device is not out yet</b>These steps apply once the files are on the <a href="/#download">download page</a>.</div>
 <h2>Download and install</h2>
 <div data-p="windows"><ol class="steps"><li>Open the <a href="/#download">download page</a> and choose the Windows file. Most PCs need x64.</li><li>Open the file. If a blue warning appears, press {{More info}}, then {{Run anyway}}.</li><li>Follow the installer to the end, then open the app.</li></ol><p>Works on Windows 10 and 11.</p></div>
 <div data-p="mac"><ol class="steps"><li>Open the <a href="/#download">download page</a>. Choose Apple silicon for a Mac with an M1 chip or newer, or Intel for an older one.</li><li>Open the .dmg file and drag the app into Applications.</li><li>If your Mac blocks it, open {{System Settings}}, choose {{Privacy &amp; Security}}, scroll down and press {{Open Anyway}}.</li></ol></div>
