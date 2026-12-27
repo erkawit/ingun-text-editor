@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- เพิ่มไฟล์ติดตั้งสำหรับ Android 8 ขึ้นไป
+
 ## 1.0.0
 
 รุ่นแรกของ IngUn Text Editor
