@@ -26,8 +26,10 @@ module.exports = {
     identity: '-', hardenedRuntime: false, gatekeeperAssess: false,
     extendInfo: { CFBundleDocumentTypes: [{ CFBundleTypeName: 'File', CFBundleTypeRole: 'Editor', LSHandlerRank: 'Alternate', LSItemContentTypes: ['public.data', 'public.text', 'public.source-code'] }, { CFBundleTypeName: 'Folder', CFBundleTypeRole: 'Editor', LSHandlerRank: 'Alternate', LSItemContentTypes: ['public.folder'] }] },
   },
+  dmg: { title: 'IngUn Text Editor', background: 'build/dmg/background.png', iconSize: 128, iconTextSize: 13, window: { width: 600, height: 480 }, contents: [{ x: 300, y: 160, type: 'file' }] },
   pacman: { compression: 'zstd' }, // Arch's own format, and minutes faster to make than the default.
   linux: {
+    extraResources: [{ from: 'build/icons/256x256.png', to: 'icon.png' }],
     target: ['AppImage', 'deb', 'rpm', 'tar.gz', ...(linuxArch === 'x64' ? ['pacman'] : [])], executableName: 'ingun-text-editor', syncDesktopName: true, icon: 'build/icons', artifactName: name(`linux-${linuxArch}`),
     category: 'Development', synopsis: 'Text and code editor with plugins and Claude', maintainer: 'IngUn Soft Tech <noreply@users.noreply.github.com>',
     desktop: { entry: { 'Name[th]': 'IngUn Text Editor', GenericName: 'Text Editor', 'GenericName[th]': 'โปรแกรมแก้ไขข้อความ', Categories: 'Development;Utility;TextEditor;', Keywords: 'text;editor;code;claude;' } },

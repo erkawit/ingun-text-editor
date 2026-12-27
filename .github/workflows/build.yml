@@ -48,6 +48,21 @@ jobs:
           cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/release/IngUn-Text-Editor-linux-x64.AppImage" --appimage-extract > /dev/null && mkdir next
           cp "$GITHUB_WORKSPACE"/release/*.AppImage next/ && sed 's/^version: .*/version: 99.0.0/' "$GITHUB_WORKSPACE/release/latest-linux.yml" > next/latest-linux.yml
           cd "$GITHUB_WORKSPACE" && APP_BIN="$RUNNER_TEMP/squashfs-root/ingun-text-editor" xvfb-run -a node test/update.mjs "$RUNNER_TEMP/next"
+      - name: Test the installer
+        shell: bash
+        env: { APP_BIN: '${{ github.workspace }}/${{ matrix.app }}', SHOTS: '${{ runner.temp }}' }
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a -s "-screen 0 1280x820x24"' || '' }} node test/setup.mjs release
+      - name: Pictures of the installer (temporary)
+        if: always() && runner.os != 'Linux'
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          for f in setup-*.png windows*.png dmg.png; do
+            [ -f "$f" ] || continue
+            if [ "$RUNNER_OS" = macOS ]; then sips -Z 1000 -s format jpeg -s formatOptions 60 "$f" --out o.jpg > /dev/null
+            else powershell.exe -NoProfile -Command "Add-Type -AssemblyName System.Drawing; \$i=[System.Drawing.Image]::FromFile((Resolve-Path '$f')); (New-Object System.Drawing.Bitmap \$i,1000,([int](1000*\$i.Height/\$i.Width))).Save((Join-Path (Get-Location) 'o.jpg'),[System.Drawing.Imaging.ImageFormat]::Jpeg)"; fi
+            echo "PICTURE $f"; base64 < o.jpg | tr -d '\n' | fold -w 4000; echo; echo "END $f"
+          done
       - name: Check the Windows installer and its update
         if: matrix.name == 'windows'
         shell: pwsh

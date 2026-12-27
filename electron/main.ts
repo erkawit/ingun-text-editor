@@ -3,15 +3,15 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { Worker } from 'node:worker_threads'
 import type { IPty } from 'node-pty'
 import { SKIP, safeParts } from '../src/platform/walk'
 import { SERVERS } from '../src/ext/servers'
+import { isSetup, runSetup } from './setup'
 import { setupUpdates } from './updates'
+import { serveWeb, WEB } from './web'
 
 const DEV = process.env.INGUN_DEV_URL
-const WEB = path.join(__dirname, '../web')
 if (process.env.INGUN_USER_DATA) app.setPath('userData', process.env.INGUN_USER_DATA)
 // Chromium would otherwise fetch components of its own that this app has no use for.
 app.commandLine.appendSwitch('disable-component-update')
@@ -36,7 +36,8 @@ function handOver(paths: string[]) {
 }
 app.on('open-file', (e, p) => { e.preventDefault(); handOver([p]) })
 
-if (!app.requestSingleInstanceLock()) app.quit()
+if (isSetup()) void runSetup()
+else if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.on('second-instance', (_e, argv, cwd) => {
     if (win) { if (win.isMinimized()) win.restore(); win.focus() } else createWindow()
@@ -47,12 +48,7 @@ else {
 }
 
 function start() {
-  protocol.handle('app', async (req) => {
-    const rel = decodeURIComponent(new URL(req.url).pathname)
-    const file = path.normalize(path.join(WEB, rel === '/' ? 'index.html' : rel))
-    if (file !== WEB && !file.startsWith(WEB + path.sep)) return new Response('', { status: 403 })
-    return net.fetch(pathToFileURL(file).toString()).catch(() => new Response('', { status: 404 }))
-  })
+  serveWeb()
   // Otherwise a dictionary is fetched from Google at every start.
   session.defaultSession.setSpellCheckerLanguages([])
   session.defaultSession.setSpellCheckerEnabled(false)

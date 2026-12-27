@@ -9,7 +9,7 @@ const DOWNLOAD_PAGE = 'https://ingun-text-editor.vercel.app/#download'
 const RELEASES = 'https://github.com/erkawit/ingun-text-editor/releases/download'
 
 /** Windows and Linux packages update in place. An unsigned Mac app cannot replace itself, so there
- *  the new disk image is downloaded, checked and opened for the person to drag across. */
+ *  the new disk image is downloaded, checked and opened; the app on it installs itself (setup.ts). */
 export function setupUpdates(tell: (s: UpdateState) => void, handlers: Record<string, (...a: any[]) => unknown>) {
   const { autoUpdater } = electronUpdater
   autoUpdater.autoDownload = false
