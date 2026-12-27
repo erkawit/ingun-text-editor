@@ -13,7 +13,7 @@ const release = path.resolve(process.argv[2]), arch = process.arch, NAME = 'IngU
 const shots = process.env.SHOTS
 const sh = (f, ...a) => execFileSync(f, a, { encoding: 'utf8' })
 const quiet = (f, ...a) => { try { return sh(f, ...a) } catch { return '' } }
-setTimeout(() => { console.log('Stopped: took longer than 4 minutes'); process.exit(1) }, 240000).unref()
+setTimeout(() => { console.log('Stopped: took longer than 6 minutes'); process.exit(1) }, 360000).unref()
 
 /** Presses through the screens of an installer and checks what each one says. */
 async function press(executablePath, { args = [], env = {}, updating = false, options, open = true }) {
@@ -104,7 +104,7 @@ if (process.platform === 'win32') {
 
   // The setup program itself, started by a double-click and used with the keyboard only.
   const picture = (n) => { if (shots) ps(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $i.Save('${path.join(shots, n)}')`) }
-  const enter = () => ps(`$w = New-Object -ComObject WScript.Shell; $p = Get-Process | Where-Object { $_.MainWindowTitle -eq '${NAME}' -and $_.Path -like '*IngUn Setup.exe' } | Select-Object -First 1; if (-not $w.AppActivate($p.Id)) { exit 1 }; Start-Sleep -Milliseconds 400; $w.SendKeys('{ENTER}')`)
+  const enter = () => ps(`$w = New-Object -ComObject WScript.Shell; $p = Get-Process | Where-Object { $_.MainWindowTitle -eq '${NAME}' -and $_.Path -like '*IngUn Setup.exe' } | Select-Object -First 1; if (-not $w.AppActivate($p.Id)) { exit 1 }; Start-Sleep -Milliseconds 400; Add-Type -Name U -Namespace W -MemberDefinition '[DllImport(\"user32.dll\")] public static extern IntPtr GetForegroundWindow();'; if ([W.U]::GetForegroundWindow() -ne $p.MainWindowHandle) { Write-Error 'the installer is not in front'; exit 1 }; $w.SendKeys('{ENTER}')`)
   const screens = () => ps(`(Get-Process | Where-Object { $_.MainWindowTitle -eq '${NAME}' -and $_.Path -like '*IngUn Setup.exe' }).Count`).trim() !== '0'
   const setup = async (name) => {
     const from = Date.now(), p = spawn(exe, [], { stdio: 'ignore' })

@@ -256,7 +256,8 @@ export async function runSetup() {
     ...(onMac ? { titleBarStyle: 'hiddenInset' as const } : { frame: false }),
     webPreferences: { preload: path.join(__dirname, 'setup-preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   })
-  win.once('ready-to-show', () => win.show())
+  // Windows opens it behind the app that is being updated; a moment on top brings it forward.
+  win.once('ready-to-show', () => { win.setAlwaysOnTop(true); win.show(); win.focus(); setTimeout(() => { if (!win.isDestroyed()) win.setAlwaysOnTop(false) }, 500) })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   let busy = false
   win.on('close', (e) => { if (busy) e.preventDefault() })

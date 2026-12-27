@@ -69,6 +69,7 @@
       Delete "$PLUGINSDIR\ui.7z"
       ; Another name, or the installation would close these screens as a running copy of the app.
       Rename "$PLUGINSDIR\ui\${APP_EXECUTABLE_FILENAME}" "$PLUGINSDIR\ui\IngUn Setup.exe"
+      System::Call 'user32::AllowSetForegroundWindow(i -1)'
       ${StdUtils.ExecShellWaitEx} $R0 $R1 "$PLUGINSDIR\ui\IngUn Setup.exe" "open" '--setup "--exe=$EXEPATH" "--dir=$R4" --old=$R2 --all=$R3'
       ${If} $R0 == "ok"
         StrCpy $R5 0
