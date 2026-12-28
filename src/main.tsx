@@ -16,6 +16,7 @@ import { init as initClaude } from './claude/agent'
 import { markdown } from './ui/markdown'
 import { menuOpen } from './ui/menu'
 import { App } from './ui/app'
+import { shownPlugin } from './ui/plugins'
 import { effect } from '@preact/signals'
 
 hooks.renderMarkdown = markdown
@@ -36,6 +37,7 @@ platform.onBack?.(() => {
   if (menuOpen()) return true
   if (dialog.peek()) { dialog.peek()!.done(null); return true }
   if (picker.peek()) { picker.peek()!.done(null, ''); return true }
+  if (view.peek() === 'extensions' && shownPlugin.peek()) { shownPlugin.value = null; return true }
   if (view.peek()) { view.value = null; return true }
   return false
 })

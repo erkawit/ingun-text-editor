@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { platform } from '../platform'
-import { cursor, fail, folder, narrow, recent, settings, statusItems, tr, update } from '../state'
-import { activate, active, activeId, close, closeWhere, docs, open, openFolder, openSpecial, reload, touched } from '../files'
+import { cursor, fail, folder, narrow, recent, settings, statusItems, tr, update, view } from '../state'
+import { activate, active, activeId, close, closeWhere, docs, open, openSpecial, reload, touched } from '../files'
 import type { Doc } from '../editor/doc'
 import { mount, reconfigure, show, view as ed } from '../editor/editor'
 import { decode, ENCODINGS } from '../editor/encoding'
@@ -12,15 +12,19 @@ import { FileIcon } from './fileicon'
 import { Icon } from './icons'
 import { markdown } from './markdown'
 import { menuAt } from './menu'
+import { PluginPage } from './plugins'
+import { Recents } from './recents'
 import { SettingsPage } from './settings'
 
 export function Tabs() {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => { ref.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }, [activeId.value, docs.value.length])
   const drop = (from: string, to: Doc) => { const l = docs.peek().slice(), a = l.findIndex((d) => d.id === from), b = l.indexOf(to); if (a >= 0 && a !== b) { const [x] = l.splice(a, 1); l.splice(b, 0, x); docs.value = l } }
+  // The bar of a phone already names the only open file.
+  if (narrow.value && docs.value.length < 2) return null
   return <div class="tabs" role="tablist" ref={ref} onWheel={(e) => { if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY }}>{docs.value.map((d) => { const on = d.id === activeId.value; return <div key={d.id} class={`tab${on ? ' on' : ''}`} draggable onDragStart={(e) => e.dataTransfer?.setData('tab', d.id)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const t = e.dataTransfer?.getData('tab'); if (t) { e.preventDefault(); e.stopPropagation(); drop(t, d) } }}
     onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); void close(d) } }} onContextMenu={(e) => { e.preventDefault(); menuAt(e, [{ label: tr('ปิด', 'Close'), run: () => close(d) }, { label: tr('ปิดแท็บอื่น', 'Close others'), run: () => closeWhere((x) => x !== d) }, { label: tr('ปิดทั้งหมด', 'Close all'), run: () => closeWhere(() => true) }, ...(d.path && platform.caps.reveal ? [{ label: tr('แสดงในโฟลเดอร์ของเครื่อง', 'Show in file manager'), run: () => platform.reveal(d.path!) }] : [])]) }}>
-    <button role="tab" aria-selected={on} title={d.path ?? d.title.value} onClick={() => activate(d)}>{d.kind === 'settings' ? <Icon name="settings" size={15} /> : <FileIcon name={d.title.value} />}<span>{d.title.value}</span></button>
+    <button role="tab" aria-selected={on} title={d.path ?? d.title.value} onClick={() => activate(d)}>{d.kind === 'settings' || d.kind === 'extension' ? <Icon name={d.kind === 'settings' ? 'settings' : 'plugin'} size={15} /> : <FileIcon name={d.title.value} />}<span>{d.title.value}</span></button>
     <button class={`x${d.dirty.value ? ' dirty' : ''}`} aria-label={d.dirty.value ? tr(`ปิด ${d.title.value} (ยังไม่บันทึก)`, `Close ${d.title.value} (unsaved)`) : tr(`ปิด ${d.title.value}`, `Close ${d.title.value}`)} onClick={() => void close(d)}><i /><Icon name="close" size={13} /></button></div> })}</div>
 }
 
@@ -54,11 +58,18 @@ function Preview({ d }: { d: Doc }) {
   return <div class="page scroll"><article class="page-in md" dangerouslySetInnerHTML={{ __html: html }} /></div>
 }
 function Welcome() {
-  const act = (id: string, icon: string) => { const c = command(id)!; return <button onClick={() => exec(id)}><Icon name={icon} /><span>{tr(...c.title)}</span>{!narrow.value && <kbd>{keyLabel(keyOf(c))}</kbd>}</button> }
+  const act = (id: string, icon: string, note?: string) => { const c = command(id)!; return <button onClick={() => exec(id)}><Icon name={icon} size={22} /><span><b>{tr(...c.title)}</b>{note && <small>{note}</small>}</span>{!narrow.value && <kbd>{keyLabel(keyOf(c))}</kbd>}</button> }
   return <div class="welcome scroll"><div>
-    <img src="./mark.png" alt="" width={104} height={104} /><h1>IngUn Text Editor</h1>
-    <div class="start">{act('file.new', 'newfile')}{act('file.open', 'files')}{act('file.openFolder', 'folderopen')}{act('claude.toggle', 'claude')}{!narrow.value && act('view.commands', 'search')}</div>
-    {recent.value.length > 0 && <><h2>{tr('เปิดล่าสุด', 'Recent')}</h2><div class="recents">{recent.value.slice(0, 7).map((r) => <button key={r.path} title={r.path} onClick={() => (r.dir ? openFolder(r) : open(r).then(() => {})).catch((e) => { recent.value = recent.peek().filter((x) => x !== r); fail(e) })}><FileIcon name={r.name} dir={r.dir} /><span>{r.name}</span>{platform.kind !== 'android' && <small>{r.path}</small>}</button>)}</div></>}
+    <header><img src="./mark.png" alt="" width={72} height={72} /><div><h1>IngUn Text Editor</h1><p>{tr('เปิดและแก้ได้ทุกไฟล์ ทุกภาษา', 'Opens and edits every file, in every language')}</p></div></header>
+    <div class="start">{act('file.new', 'newfile', tr('เริ่มเขียนได้ทันที', 'Start writing right away'))}{act('file.open', 'file', tr('เลือกจากในเครื่อง', 'Choose one on this device'))}{act('file.openFolder', 'folderopen', tr('ทำงานทั้งโปรเจกต์', 'Work on a whole project'))}{act('claude.toggle', 'claude', tr('ให้ช่วยเขียนและแก้โค้ด', 'Get help with your code'))}</div>
+    <div class="more-start">
+      {recent.value.length > 0 && <section><h2>{tr('เปิดล่าสุด', 'Recent')}</h2><Recents max={6} /></section>}
+      <section><h2>{tr('ปรับแอพให้ถูกใจ', 'Make it yours')}</h2><div class="list">
+        <button onClick={() => exec('view.theme')}><Icon name="palette" /><span>{tr('เปลี่ยนธีมสี', 'Change the colour theme')}</span></button>
+        <button onClick={() => { view.value = 'extensions' }}><Icon name="plugin" /><span>{tr('หาปลั๊กอินเพิ่ม', 'Find plugins')}</span></button>
+        <button onClick={() => exec('view.settings')}><Icon name="settings" /><span>{tr('ตั้งค่า', 'Settings')}</span></button>
+        <button onClick={() => exec('help.manual')}><Icon name="book" /><span>{tr('คู่มือใช้งาน', 'User guide')}</span></button></div></section>
+    </div>
   </div></div>
 }
 
@@ -70,7 +81,7 @@ export function EditorArea() {
   return <div class="area">
     {text && d.changedOnDisk.value && <div class="bar" role="alert"><Icon name="warn" size={16} /><span>{tr('ไฟล์นี้ถูกแก้จากที่อื่น', 'This file changed on disk')}</span><button onClick={() => reload(d).catch(fail)}>{tr('โหลดใหม่ ทิ้งที่แก้ไว้', 'Reload and lose my edits')}</button><button onClick={async () => { const b = await platform.read(d.path!); openSpecial('diff', `disk-${d.id}`, tr(`เทียบ ${d.title.peek()}`, `Compare ${d.title.peek()}`), { before: decode(b, d.encoding.peek()).replace(/\r\n?/g, '\n'), after: d.state.doc.toString(), name: d.title.peek() }) }}>{tr('เทียบความต่าง', 'Compare')}</button><button class="ib" aria-label={tr('ปิด', 'Close')} onClick={() => { d.changedOnDisk.value = false }}><Icon name="close" size={14} /></button></div>}
     <div class="cm-host" ref={host} style={{ display: text ? undefined : 'none' }} />
-    {!d && <Welcome />}{d?.kind === 'hex' && <Hex key={d.id} d={d} />}{d?.kind === 'image' && <Picture key={d.id} d={d} />}{d?.kind === 'markdown' && <Preview key={d.id} d={d} />}{d?.kind === 'settings' && <SettingsPage />}
+    {!d && <Welcome />}{d?.kind === 'hex' && <Hex key={d.id} d={d} />}{d?.kind === 'image' && <Picture key={d.id} d={d} />}{d?.kind === 'markdown' && <Preview key={d.id} d={d} />}{d?.kind === 'settings' && <SettingsPage />}{d?.kind === 'extension' && <PluginPage key={d.id} id={d.data.id} item={d.data.item} />}
     {d?.kind === 'diff' && <div class="page" key={d.id}><Diff before={d.data.before} after={d.data.after} name={d.data.name} /></div>}
     {text && s.symbolBar && (platform.kind === 'android' || matchMedia('(pointer: coarse)').matches) && <SymbolBar />}
   </div>

@@ -51,7 +51,14 @@ try {
     return out
   })
   assert.deepEqual({ ...r, fetch: r.fetch > 0 }, { secret: 'ลับ', gone: null, ext: 'hi', ids: ['a.b'], escape: true, file: true, http: true, fetch: true, foreign: true })
-  console.log('ok    native calls')
+  const told = await page.evaluate(async () => {
+    const n = window.Capacitor.Plugins.IngUn, seen = []
+    await n.addListener('fetchProgress', (e) => seen.push(e))
+    const { data } = await n.fetch({ url: 'https://raw.githubusercontent.com/erkawit/ingun-text-editor/main/package-lock.json', id: 7001 })
+    return { last: seen.filter((e) => e.id === 7001).at(-1), size: atob(data).length }
+  })
+  assert.ok(told.last && told.last.got > 0 && told.last.got <= told.size, JSON.stringify(told))
+  console.log('ok    native calls and download progress', JSON.stringify(told))
 
   // Writing and highlighting.
   await page.locator('.start button').first().click()
@@ -76,7 +83,7 @@ try {
   const id = /_id=(\d+)/.exec(row)?.[1]
   if (id) {
     adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', `content://media/external/file/${id}`, '-t', 'text/plain', '--grant-read-uri-permission', '--grant-write-uri-permission', '-n', `${PKG}/.MainActivity`)
-    await page.locator('.tab.on', { hasText: 'hello.txt' }).waitFor()
+    await page.locator('.where', { hasText: 'hello.txt' }).waitFor()
     assert.equal((await page.locator('.cm-content').innerText()).trim(), text.trim())
     await shot('android-file')
     console.log('ok    file from another app')

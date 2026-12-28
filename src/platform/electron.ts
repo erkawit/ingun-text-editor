@@ -9,6 +9,7 @@ export function electronPlatform(b: { platform: string; call: (n: string, ...a: 
     s.add(cb)
     return () => { s!.delete(cb) }
   }
+  let fetches = 0
   const early = new Map<number, string[]>()
   on('term-data', (id, d) => early.get(id)?.push(d))
   return {
@@ -19,7 +20,12 @@ export function electronPlatform(b: { platform: string; call: (n: string, ...a: 
     create: (d, n, i) => c('create', d, n, i), rename: (p, n) => c('rename', p, n), remove: (p) => c('remove', p), resolve: (r, p, x) => c('resolve', r, p, x),
     search: (r, o) => c('search', r, o), files: (r, l) => c('files', r, l),
     watch: (r, cb) => { void c('watch', r); const off = on('watch', cb); return () => { off(); void c('unwatch') } },
-    fetch: (u) => c('fetch', u), secretGet: (k) => c('secretGet', k), secretSet: (k, v) => c('secretSet', k, v),
+    fetch: async (u, progress) => {
+      if (!progress) return c('fetch', u)
+      const id = ++fetches, off = on('fetch-progress', (n, got, total) => { if (n === id) progress(got, total) })
+      try { return await c('fetch', u, id) } finally { off() }
+    },
+    secretGet: (k) => c('secretGet', k), secretSet: (k, v) => c('secretSet', k, v),
     openExternal: (u) => void c('openExternal', u), reveal: (p) => void c('reveal', p),
     exec: (cmd, cwd, t) => c('exec', cmd, cwd, t),
     terminal: async (cwd, cols, rows, command): Promise<Terminal> => {

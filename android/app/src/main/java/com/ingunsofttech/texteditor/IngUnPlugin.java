@@ -215,10 +215,20 @@ public class IngUnPlugin extends Plugin {
         return u;
     }
 
+    private interface Count { void at(long bytes); }
+
     private static byte[] all(InputStream in, long max) throws IOException {
+        return all(in, max, null);
+    }
+
+    private static byte[] all(InputStream in, long max, Count count) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] b = new byte[65536];
-        for (int n; (n = in.read(b)) > 0; ) { if (out.size() + (long) n > max) throw new IOException("Too large"); out.write(b, 0, n); }
+        for (int n; (n = in.read(b)) > 0; ) {
+            if (out.size() + (long) n > max) throw new IOException("Too large");
+            out.write(b, 0, n);
+            if (count != null) count.at(out.size());
+        }
         return out.toByteArray();
     }
 
@@ -328,7 +338,17 @@ public class IngUnPlugin extends Plugin {
         work(call, () -> {
             HttpURLConnection c = connect(call.getString("url", ""));
             try (InputStream in = c.getResponseCode() >= 400 ? c.getErrorStream() : c.getInputStream()) {
-                return new JSObject().put("status", c.getResponseCode()).put("data", in == null ? "" : b64(all(in, 100L * 1024 * 1024)));
+                int id = call.getInt("id", 0);
+                // Unknown (-1) becomes 0; so does a compressed answer, whose length says nothing about what is read here.
+                long total = Math.max(0, c.getContentLengthLong());
+                long[] told = { 0 };
+                Count count = id == 0 ? null : (got) -> {
+                    long now = System.currentTimeMillis();
+                    if (now - told[0] < 80 && got != total) return;
+                    told[0] = now;
+                    notifyListeners("fetchProgress", new JSObject().put("id", id).put("got", got).put("total", total));
+                };
+                return new JSObject().put("status", c.getResponseCode()).put("data", in == null ? "" : b64(all(in, 100L * 1024 * 1024, count)));
             } finally { c.disconnect(); }
         });
     }

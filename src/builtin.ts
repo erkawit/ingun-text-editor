@@ -15,7 +15,7 @@ import { allThemes, applyTheme, setTheme, wantedTheme } from './themes'
 import { format } from './format'
 import { hasLsp, lspCan, lspCommands } from './lsp'
 import { pluginActions, pluginDefinition, setLanguage } from './ext/client'
-import { pickVsix } from './ui/panels'
+import { pickVsix } from './ui/plugins'
 import { openPicker } from './ui/overlays'
 import { ask as askClaude, show as showClaude } from './claude/agent'
 
@@ -58,10 +58,10 @@ export function registerCommands() {
     { id: 'file.open', title: ['เปิดไฟล์', 'Open file'], key: 'mod+o', run: openDialog },
     { id: 'file.openFolder', title: ['เปิดโฟลเดอร์', 'Open folder'], key: 'mod+k mod+o', run: async () => { await openFolder(); if (folder.peek()) view.value = 'files' } },
     { id: 'file.closeFolder', title: ['ปิดโฟลเดอร์', 'Close folder'], when: () => !!folder.peek(), run: () => { folder.value = null } },
-    { id: 'file.save', title: ['บันทึก', 'Save'], key: 'mod+s', run: () => save() },
-    { id: 'file.saveAs', title: ['บันทึกเป็น…', 'Save as…'], key: 'mod+shift+s', run: () => save(undefined, { as: true }) },
+    { id: 'file.save', title: ['บันทึก', 'Save'], when: () => !!active.peek(), key: 'mod+s', run: () => save() },
+    { id: 'file.saveAs', title: ['บันทึกเป็น…', 'Save as…'], when: () => !!active.peek(), key: 'mod+shift+s', run: () => save(undefined, { as: true }) },
     { id: 'file.saveAll', title: ['บันทึกทุกไฟล์', 'Save all'], key: 'mod+k s', run: saveAll },
-    { id: 'file.close', title: ['ปิดแท็บ', 'Close tab'], key: 'mod+w', run: () => close() },
+    { id: 'file.close', title: ['ปิดแท็บ', 'Close tab'], when: () => !!active.peek(), key: 'mod+w', run: () => close() },
     { id: 'file.reload', title: ['โหลดไฟล์จากดิสก์ใหม่', 'Reload from disk'], when: () => !!active.peek()?.path, run: async () => { const d = active.peek()!; if (d.dirty.peek()) { d.changedOnDisk.value = true; return } await reload(d) } },
     { id: 'file.hex', title: ['เปิดเป็นเลขฐานสิบหก', 'Open as hex'], when: () => !!active.peek()?.path, run: () => { const d = active.peek()!; return d.dirty.peek() ? toast(tr('บันทึกไฟล์ก่อน', 'Save the file first'), 'warn') : open({ path: d.path!, name: d.title.peek() }, { as: 'hex' }) } },
     { id: 'file.refresh', title: ['โหลดรายการไฟล์ใหม่', 'Refresh files'], run: () => { treeVersion.value++; return checkDisk() } },
