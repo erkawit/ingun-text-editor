@@ -100,7 +100,7 @@ const srv = await createServer({ root: path.resolve(import.meta.dirname, '..'), 
 await srv.listen()
 const b = await chromium.launch(), c = await b.newContext({ ...devices['Pixel 7'], viewport: { width: 412, height: 860 } }), m = await c.newPage()
 await m.addInitScript((f) => { window.__INGUN_FILES__ = f }, files)
-await m.goto('http://localhost:4199/'); await sleep(2500)
+await m.goto('http://localhost:4199/'); await sleep(2500); await m.screenshot({ path: `${OUT}/phone-home.png` })
 await m.evaluate(() => window.__app.run('file.openFolder')); await sleep(500); await m.locator('.tree .row').first().click(); await sleep(300); await m.screenshot({ path: `${OUT}/phone-files.png` })
 await m.evaluate(() => window.__app.open({ name: 'order.ts', path: '/project/src/order.ts', dir: false })); await sleep(300)
 await m.locator('.rail button').first().click(); await sleep(800); await m.screenshot({ path: `${OUT}/phone-editor.png` })

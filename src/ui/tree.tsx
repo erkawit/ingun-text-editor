@@ -1,12 +1,13 @@
 import { signal } from '@preact/signals'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { platform, type Entry } from '../platform'
-import { ask, dialog, fail, folder, narrow, prompt, tr, treeVersion, view } from '../state'
+import { ask, dialog, fail, folder, narrow, prompt, recent, tr, treeVersion, view } from '../state'
 import { active, closeWhere, open, openFolder, renamed } from '../files'
 import { exec } from '../commands'
 import { FileIcon } from './fileicon'
 import { Icon } from './icons'
 import { menuAt, type MenuItem } from './menu'
+import { Recents } from './recents'
 
 const expanded = signal<Set<string>>(new Set())
 const focusPath = signal<string | null>(null)
@@ -65,11 +66,11 @@ function Rows({ dir, depth }: { dir: string; depth: number }) {
 export function Files() {
   const f = folder.value
   const ref = useRef<HTMLDivElement>(null)
-  if (!f) return <div class="empty">
-    <p>{tr('เปิดโฟลเดอร์เพื่อดูไฟล์ทั้งโปรเจกต์ หรือเปิดทีละไฟล์ก็ได้', 'Open a folder to see a whole project, or open single files.')}</p>
+  if (!f) return <><header class="side-head"><h2>{tr('ไฟล์', 'Files')}</h2></header><div class="scroll"><div class="empty">
+    {narrow.value && <span class="pict"><Icon name="folderopen" size={34} /></span>}<p>{tr('เปิดโฟลเดอร์เพื่อดูไฟล์ทั้งโปรเจกต์ หรือเปิดทีละไฟล์ก็ได้', 'Open a folder to see a whole project, or open single files.')}</p>
     <button class="primary" onClick={() => exec('file.openFolder')}>{tr('เปิดโฟลเดอร์', 'Open folder')}</button>
     <button onClick={() => exec('file.open')}>{tr('เปิดไฟล์', 'Open file')}</button>
-  </div>
+  </div>{recent.value.length > 0 && <div class="lately"><h3>{tr('เปิดล่าสุด', 'Recent')}</h3><Recents max={8} /></div>}</div></>
   const arrows = (e: KeyboardEvent) => {
     if (!/^Arrow(Up|Down|Left|Right)$/.test(e.key) || dialog.peek()) return
     const all = [...ref.current!.querySelectorAll<HTMLElement>('.row')], i = all.indexOf(document.activeElement as HTMLElement)
@@ -79,7 +80,7 @@ export function Files() {
     else if ((e.key === 'ArrowRight') === (all[i].getAttribute('aria-expanded') === 'false')) { if (all[i].hasAttribute('aria-expanded')) all[i].click() }
   }
   return <>
-    <header class="side-head"><h2 title={f.path}>{f.name}</h2>
+    <header class="side-head tree-head"><h2 title={f.path}>{narrow.value ? tr('ไฟล์และโฟลเดอร์', 'Files and folders') : f.name}</h2>
       <button class="ib" title={tr('ไฟล์ใหม่', 'New file')} onClick={() => newIn(f.path, false)}><Icon name="newfile" size={16} /></button>
       <button class="ib" title={tr('โฟลเดอร์ใหม่', 'New folder')} onClick={() => newIn(f.path, true)}><Icon name="newfolder" size={16} /></button>
       <button class="ib" title={tr('โหลดใหม่', 'Refresh')} onClick={() => treeVersion.value++}><Icon name="refresh" size={16} /></button>

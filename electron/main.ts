@@ -291,10 +291,15 @@ export const handlers: Record<string, (...a: any[]) => unknown> = {
   files: (root: string, limit: number) => searchWorker({ kind: 'files', root, limit }),
   watch: (root: string) => watch(root),
   unwatch: () => stopWatch?.(),
-  fetch: async (url: string) => {
+  fetch: async (url: string, id?: number) => {
     if (!/^https:\/\//.test(url)) throw new Error('Only https addresses can be fetched')
-    const r = await net.fetch(url)
-    return { status: r.status, bytes: new Uint8Array(await r.arrayBuffer()), headers: Object.fromEntries(r.headers.entries()) }
+    const r = await net.fetch(url), total = Number(r.headers.get('content-length')) || 0, parts: Uint8Array[] = []
+    let got = 0, told = 0
+    const tell = () => { if (got !== told) send('fetch-progress', id, (told = got), total) }
+    const timer = id ? setInterval(tell, 80) : undefined
+    try { if (r.body) for await (const p of r.body as unknown as AsyncIterable<Uint8Array>) { parts.push(p); got += p.length } } finally { clearInterval(timer) }
+    if (id) tell()
+    return { status: r.status, bytes: new Uint8Array(Buffer.concat(parts)), headers: Object.fromEntries(r.headers.entries()) }
   },
   secretGet: async (k: string) => {
     if (sessionSecrets.has(k)) return sessionSecrets.get(k)

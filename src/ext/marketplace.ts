@@ -23,8 +23,17 @@ export async function searchMarket(query: string, category = ''): Promise<Market
 }
 export const details = async (id: string): Promise<MarketItem> => { const [ns, ...n] = id.split('.'); return item(await json(`${API}/${encodeURIComponent(ns)}/${encodeURIComponent(n.join('.'))}`)) }
 
-export async function download(m: MarketItem): Promise<Uint8Array> {
-  const r = await platform.fetch(m.download)
+export interface MarketDetails extends MarketItem { categories: string[]; reviews: number; updated?: string; homepage?: string; bugs?: string; manifest?: any; files: Record<string, string> }
+/** Everything the plugin's own page shows, except the texts, which follow with readFile. */
+export async function describe(id: string): Promise<MarketDetails> {
+  const [ns, ...n] = id.split('.'), e = await json(`${API}/${encodeURIComponent(ns)}/${encodeURIComponent(n.join('.'))}`)
+  const manifest = e.files?.manifest ? await json(e.files.manifest).catch(() => undefined) : undefined
+  return { ...item(e), categories: e.categories ?? [], reviews: e.reviewCount ?? 0, updated: e.timestamp, homepage: e.homepage, bugs: e.bugs, manifest, files: e.files ?? {} }
+}
+export async function readFile(url: string) { const r = await platform.fetch(url); if (r.status !== 200) throw new Error(`Open VSX: HTTP ${r.status}`); return text.decode(r.bytes) }
+
+export async function download(m: MarketItem, onProgress?: (got: number, total: number) => void): Promise<Uint8Array> {
+  const r = await platform.fetch(m.download, onProgress)
   if (r.status !== 200) throw new Error(`Download failed: HTTP ${r.status}`)
   if (m.sha256) {
     const s = await platform.fetch(m.sha256)

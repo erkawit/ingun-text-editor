@@ -45,7 +45,8 @@ export interface Platform {
   files(root: string, limit: number): Promise<{ path: string; rel: string }[]>
   watch(root: string, cb: () => void): () => void
 
-  fetch(url: string): Promise<FetchResult>
+  /** total is 0 when the server does not say how much there is. */
+  fetch(url: string, onProgress?: (got: number, total: number) => void): Promise<FetchResult>
   secretGet(key: string): Promise<string | null>
   secretSet(key: string, value: string | null): Promise<void>
   openExternal(url: string): void
@@ -56,7 +57,7 @@ export interface Platform {
   lspServers(): Promise<string[]>
   lsp(server: string, root: string | null): Promise<Pipe>
 
-  extInstall(id: string, files: Record<string, Uint8Array>): Promise<void>
+  extInstall(id: string, files: Record<string, Uint8Array>, onProgress?: (done: number, total: number) => void): Promise<void>
   extRemove(id: string): Promise<void>
   extList(): Promise<string[]>
   extRead(id: string, rel: string): Promise<Uint8Array | null>

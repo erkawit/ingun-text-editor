@@ -2,6 +2,7 @@
  *  Pass part of a test's name to run only that one. */
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { strToU8, zipSync } from 'fflate'
 import http from 'node:http'
 import path from 'node:path'
 import { fakeClaude, installPlugin, launch, open, project, reply, SHOTS, sleep, until } from './app.mjs'
@@ -159,6 +160,48 @@ exports.activate = (ctx) => {
     await until('undone', () => t.read('app.js').startsWith('const a = 1\n'))
     // The key is never stored in the clear.
     assert.ok(!fs.readdirSync(t.data).some((f) => { const p = path.join(t.data, f); return fs.lstatSync(p).isFile() && fs.readFileSync(p).includes('sk-ant-test') }))
+    return t
+  },
+  async 'plugin page and download progress'() {
+    const t = await launch(project({ 'a.txt': 'x\n' }))
+    const pkg = { name: 'slow-theme', publisher: 'ingun', version: '2.0.0', displayName: 'Slow Theme', engines: { vscode: '^1.90.0' }, contributes: { themes: [{ label: 'Slow Dark', uiTheme: 'vs-dark', path: './t.json' }] } }
+    const vsix = zipSync({ 'extension/package.json': strToU8(JSON.stringify(pkg)), 'extension/t.json': strToU8('{"colors":{}}'), 'extension/README.md': strToU8('# From the package') })
+    // A made-up registry that hands the plugin over in quarters, each when the test says so.
+    await t.app.evaluate(({ net }, { pkg, b64 }) => {
+      const at = 'https://open-vsx.org/f', vsix = Buffer.from(b64, 'base64')
+      const e = { namespace: 'ingun', name: pkg.name, displayName: pkg.displayName, description: 'A theme that takes its time', version: pkg.version, downloadCount: 12345, averageRating: 4.5, reviewCount: 7, license: 'MIT', verified: true, timestamp: '2026-11-02T10:00:00Z', categories: ['Themes'], repository: 'https://github.com/ingun/slow', files: { download: `${at}/x.vsix`, manifest: `${at}/package.json`, readme: `${at}/README.md` } }
+      const json = (x) => new Response(JSON.stringify(x))
+      globalThis.quarters = []
+      net.fetch = async (u) => {
+        if (u.includes('/-/search')) return json({ extensions: [e] })
+        if (u.endsWith('/package.json')) return json(pkg)
+        if (u.endsWith('/README.md')) return new Response('# About slow\n\n[rel](docs/x.md) ![p](p.png) **bold**')
+        if (!u.endsWith('.vsix')) return json(e)
+        const n = Math.ceil(vsix.length / 4)
+        let i = 0
+        return new Response(new ReadableStream({ async pull(c) { if (i === 4) return c.close(); await new Promise((ok) => globalThis.quarters.push(ok)); c.enqueue(new Uint8Array(vsix.subarray(i * n, ++i * n))) } }, { highWaterMark: 0 }), { headers: { 'content-length': String(vsix.length) } })
+      }
+    }, { pkg, b64: Buffer.from(vsix).toString('base64') })
+    const quarter = () => until('the download asks for more', () => t.app.evaluate(() => { const f = globalThis.quarters.shift(); f?.(); return !!f }))
+    await t.page.keyboard.press(`${t.mod}+Shift+x`)
+    const row = t.page.locator('.side .plug', { hasText: 'Slow Theme' }), page = t.page.locator('.plugin-page')
+    await row.locator('h3 button').click()
+    await page.locator('.md strong', { hasText: 'bold' }).waitFor()
+    const about = await page.innerText()
+    for (const s of ['Slow Theme', 'A theme that takes its time', '12K', '4.5', '2.0.0', 'MIT', 'ingun.slow-theme', 'Slow Dark', 'About slow']) assert.ok(about.includes(s), `${s} is missing from:\n${about}`)
+    assert.equal(await page.locator('.md a, .md img').count(), 0)
+    await page.locator('.acts .primary').click()
+    const seen = []
+    for (const at of [25, 50, 75]) { await quarter(); await until(`${at}%`, async () => { const v = Number(await row.locator('[role=progressbar]').getAttribute('aria-valuenow')); if (Math.abs(v - at) <= 2) seen.push(v); return Math.abs(v - at) <= 2 }); assert.match(await page.locator('.dl').innerText(), /%/) }
+    if (SHOTS) await t.shot('plugin-page')
+    await quarter()
+    await page.locator('button.danger').waitFor()
+    await page.locator('.md', { hasText: 'From the package' }).waitFor()
+    assert.equal(await t.page.locator('.dl').count(), 0)
+    // Installing leaves the list where it was.
+    await row.locator('.have').waitFor()
+    await page.locator('button.danger').click(); await t.page.locator('.dialog button.danger').click()
+    await page.locator('.acts .primary').waitFor()
     return t
   },
   // Uses the real plugin directory, so it runs only where that is asked for.

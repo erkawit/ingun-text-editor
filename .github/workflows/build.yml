@@ -123,7 +123,8 @@ jobs:
       - name: Test on an emulator
         uses: ReactiveCircus/android-emulator-runner@v2
         env: { SHOTS: '${{ runner.temp }}/shots' }
-        with: { api-level: 34, target: default, arch: x86_64, profile: pixel_6, disk-size: 2G, ram-size: 4096M, emulator-boot-timeout: 300, script: node test/android.mjs android/app/build/outputs/apk/debug/app-debug.apk }
+        # Its own name server sometimes keeps answering with 127.0.0.2, so it asks public ones.
+        with: { emulator-options: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 8.8.8.8,1.1.1.1', api-level: 34, target: default, arch: x86_64, profile: pixel_6, disk-size: 2G, ram-size: 4096M, emulator-boot-timeout: 300, script: node test/android.mjs android/app/build/outputs/apk/debug/app-debug.apk }
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: screens-android, path: '${{ runner.temp }}/shots', if-no-files-found: ignore, retention-days: 5 }

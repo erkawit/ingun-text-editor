@@ -14,7 +14,11 @@ import { parseJsonc } from './jsonc'
 export type Support = 'full' | 'partial' | 'none'
 export interface Installed { id: string; manifest: any; title: string; description: string; version: string; icon?: string; enabled: boolean; support: Support; why: string[]; hasCode: boolean; error?: string }
 export const installed = signal<Installed[]>([])
-export const busy = signal<string | null>(null)
+/** What an install is doing now. The percentage belongs to the stage: downloading, or writing files. */
+export interface Progress { stage: 'wait' | 'download' | 'check' | 'ask' | 'install'; percent?: number; got?: number; total?: number; part?: string }
+export const progress = signal<Record<string, Progress>>({})
+function report(id: string, p: Progress | null) { const all = { ...progress.peek() }; if (p) all[id] = p; else delete all[id]; progress.value = all }
+type Tell = (p: Progress) => void
 export const extensionDefaults = signal<Record<string, unknown>>({})
 export interface IconTheme { id: string; name: string; ext: string; path: string }
 export const iconThemes = signal<IconTheme[]>([])
@@ -137,7 +141,7 @@ async function loadTheme(id: string, rel: string, ui: string): Promise<any> {
 
 const unpack = (b: Uint8Array) => new Promise<Record<string, Uint8Array>>((ok, no) => unzip(b, { filter: (f) => f.name.startsWith('extension/') && !f.name.endsWith('/') && f.originalSize < 80e6 }, (e, d) => (e ? no(e) : ok(d))))
 
-export async function installVsix(bytes: Uint8Array, opts: { trusted?: boolean; seen?: Set<string> } = {}): Promise<Installed | null> {
+export async function installVsix(bytes: Uint8Array, opts: { trusted?: boolean; seen?: Set<string>; tell?: Tell } = {}): Promise<Installed | null> {
   const files = Object.fromEntries(Object.entries(await unpack(bytes)).map(([k, v]) => [k.slice('extension/'.length), v]))
   if (!files['package.json']) throw new Error(tr('ไฟล์นี้ไม่ใช่ปลั๊กอิน (.vsix)', 'This is not a plugin (.vsix) file'))
   const m = parseJsonc(dec.decode(files['package.json']))
@@ -145,13 +149,15 @@ export async function installVsix(bytes: Uint8Array, opts: { trusted?: boolean; 
   const j = judge(m)
   if (j.support === 'none') { await ask(tr('ใช้ปลั๊กอินนี้ไม่ได้บนเครื่องนี้', 'This plugin cannot work here'), `${m.displayName ?? m.name}: ${j.why.join(', ')}`, [{ label: tr('เข้าใจแล้ว', 'OK'), value: 'ok', primary: true }]); return null }
   if (j.hasCode && !opts.trusted) {
+    opts.tell?.({ stage: 'ask' })
     const what = platform.caps.nodeExtensions
       ? tr('ปลั๊กอินนี้มีโค้ดที่ทำงานบนเครื่องของคุณ และเข้าถึงไฟล์ได้เหมือนโปรแกรมทั่วไป ติดตั้งเฉพาะเมื่อเชื่อถือผู้เผยแพร่', 'This plugin contains code that runs on your computer and can reach your files like any program. Install it only if you trust the publisher.')
       : tr('ปลั๊กอินนี้มีโค้ดที่อ่านไฟล์ที่คุณเปิดและต่ออินเทอร์เน็ตได้ ติดตั้งเฉพาะเมื่อเชื่อถือผู้เผยแพร่', 'This plugin contains code that can read the files you open and use the internet. Install it only if you trust the publisher.')
     const a = await ask(tr(`ติดตั้ง ${m.displayName ?? m.name} ไหม`, `Install ${m.displayName ?? m.name}?`), `${tr('ผู้เผยแพร่', 'Publisher')}: ${m.publisher}\n\n${what}`, [{ label: tr('ติดตั้ง', 'Install'), value: 'ok', primary: true }, { label: tr('ยกเลิก', 'Cancel'), value: '' }])
     if (a !== 'ok') return null
   }
-  await platform.extInstall(id, files)
+  opts.tell?.({ stage: 'install' })
+  await platform.extInstall(id, files, (done, total) => opts.tell?.({ stage: 'install', percent: Math.floor((done / total) * 100) }))
   for (const k of [...iconCache.keys()]) if (k.startsWith(id + '/')) iconCache.delete(k)
   // Packs and plugins that build on others bring those along.
   const seen = opts.seen ?? new Set<string>()
@@ -159,14 +165,26 @@ export async function installVsix(bytes: Uint8Array, opts: { trusted?: boolean; 
   for (const dep of [...(m.extensionDependencies ?? []), ...(m.extensionPack ?? [])].map((d: string) => d.toLowerCase())) {
     if (seen.has(dep) || dep.startsWith('vscode.') || dep.startsWith('ms-vscode.') || installed.peek().some((e) => e.id === dep)) continue
     seen.add(dep)
-    try { await installVsix(await download(await details(dep)), { seen }) } catch (e: any) { void toast(`${dep}: ${e.message}`, 'warn') }
+    try { const m = await details(dep), tell: Tell | undefined = opts.tell && ((p) => opts.tell!({ ...p, part: m.title })); await installVsix(await fetchPlugin(m, tell), { seen, tell }) } catch (e: any) { void toast(`${dep}: ${e.message}`, 'warn') }
   }
   if (!opts.seen) { await refresh(); const x = installed.peek().find((e) => e.id === id); if (x) void toast(tr(`ติดตั้ง ${x.title} แล้ว`, `${x.title} installed`)); return x ?? null }
   return null
 }
-export async function installFromMarket(m: MarketItem) {
-  busy.value = m.id
-  try { await installVsix(await download(m)) } catch (e) { fail(e) } finally { busy.value = null }
+async function fetchPlugin(m: MarketItem, tell?: Tell) {
+  tell?.({ stage: 'download', percent: 0 })
+  const bytes = await download(m, tell && ((got, total) => tell(got < total || !total ? { stage: 'download', got, total, percent: total ? Math.floor((got / total) * 100) : undefined } : { stage: 'check' })))
+  tell?.({ stage: 'check' })
+  return bytes
+}
+// One at a time: each one ends by loading the plugins again, and may ask a question.
+let queue: Promise<unknown> = Promise.resolve()
+export function installFromMarket(m: MarketItem): Promise<void> {
+  if (progress.peek()[m.id]) return Promise.resolve()
+  report(m.id, { stage: 'wait' })
+  const tell: Tell = (p) => report(m.id, p)
+  const job = queue.then(async () => { try { await installVsix(await fetchPlugin(m, tell), { tell }) } catch (e) { fail(e) } finally { report(m.id, null) } })
+  queue = job
+  return job
 }
 export async function refresh() { await loadExtensions(); hostHooks.recolour(); await hostHooks.restart() }
 export async function remove(id: string) { await platform.extRemove(id); await refresh() }

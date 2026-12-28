@@ -215,10 +215,20 @@ public class IngUnPlugin extends Plugin {
         return u;
     }
 
+    private interface Count { void at(long bytes); }
+
     private static byte[] all(InputStream in, long max) throws IOException {
+        return all(in, max, null);
+    }
+
+    private static byte[] all(InputStream in, long max, Count count) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] b = new byte[65536];
-        for (int n; (n = in.read(b)) > 0; ) { if (out.size() + (long) n > max) throw new IOException("Too large"); out.write(b, 0, n); }
+        for (int n; (n = in.read(b)) > 0; ) {
+            if (out.size() + (long) n > max) throw new IOException("Too large");
+            out.write(b, 0, n);
+            if (count != null) count.at(out.size());
+        }
         return out.toByteArray();
     }
 
@@ -307,6 +317,11 @@ public class IngUnPlugin extends Plugin {
 
     // --- network ---------------------------------------------------------------------------
     private static HttpURLConnection connect(String address) throws IOException {
+        return connect(address, false);
+    }
+
+    /** With sized, the answer comes uncompressed, so that its length is known from the start. */
+    private static HttpURLConnection connect(String address, boolean sized) throws IOException {
         for (int hop = 0; hop < 6; hop++) {
             URL url = new URL(address);
             if (!"https".equals(url.getProtocol())) throw new IOException("Only https addresses can be fetched");
@@ -315,6 +330,7 @@ public class IngUnPlugin extends Plugin {
             c.setConnectTimeout(20000);
             c.setReadTimeout(30000);
             c.setRequestProperty("User-Agent", "Mozilla/5.0 TextEditor");
+            if (sized) c.setRequestProperty("Accept-Encoding", "identity");
             int code = c.getResponseCode();
             if (code < 300 || code > 399 || c.getHeaderField("Location") == null) return c;
             address = new URL(url, c.getHeaderField("Location")).toString();
@@ -326,9 +342,19 @@ public class IngUnPlugin extends Plugin {
     @PluginMethod
     public void fetch(PluginCall call) {
         work(call, () -> {
-            HttpURLConnection c = connect(call.getString("url", ""));
+            int id = call.getInt("id", 0);
+            HttpURLConnection c = connect(call.getString("url", ""), id != 0);
             try (InputStream in = c.getResponseCode() >= 400 ? c.getErrorStream() : c.getInputStream()) {
-                return new JSObject().put("status", c.getResponseCode()).put("data", in == null ? "" : b64(all(in, 100L * 1024 * 1024)));
+                // Unknown (-1) becomes 0.
+                long total = Math.max(0, c.getContentLengthLong());
+                long[] told = { 0 };
+                Count count = id == 0 ? null : (got) -> {
+                    long now = System.currentTimeMillis();
+                    if (now - told[0] < 80 && got != total) return;
+                    told[0] = now;
+                    notifyListeners("fetchProgress", new JSObject().put("id", id).put("got", got).put("total", total));
+                };
+                return new JSObject().put("status", c.getResponseCode()).put("data", in == null ? "" : b64(all(in, 100L * 1024 * 1024, count)));
             } finally { c.disconnect(); }
         });
     }

@@ -64,7 +64,12 @@ export function webPlatform(): Platform {
     search: (root, o) => searchFiles(list, read, root, o),
     files: (root, limit) => walk(list, root, limit),
     watch: (_r, cb) => { watchers.add(cb); return () => watchers.delete(cb) },
-    fetch: async (url) => { const r = await fetch(url); return { status: r.status, bytes: new Uint8Array(await r.arrayBuffer()), headers: Object.fromEntries(r.headers as any) } },
+    fetch: async (url, onProgress) => {
+      const r = await fetch(url), parts: Uint8Array[] = [], total = Number(r.headers.get('content-length')) || 0
+      let got = 0
+      for (const s = r.body!.getReader(); ;) { const { done, value } = await s.read(); if (done) break; parts.push(value); got += value.length; onProgress?.(got, total) }
+      return { status: r.status, bytes: new Uint8Array(await new Blob(parts as BlobPart[]).arrayBuffer()), headers: Object.fromEntries(r.headers as any) }
+    },
     secretGet: async (k) => secrets.get(k) ?? null,
     secretSet: async (k, v) => { v === null ? secrets.delete(k) : secrets.set(k, v) },
     openExternal: (u) => { window.open(u, '_blank', 'noopener') },

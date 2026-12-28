@@ -14,7 +14,7 @@ interface Native {
   create(o: { dir: string; name: string; isDir: boolean }): Promise<{ path: string }>
   rename(o: { path: string; name: string }): Promise<{ path: string }>
   remove(o: { path: string }): Promise<void>
-  fetch(o: { url: string }): Promise<{ status: number; data: string }>
+  fetch(o: { url: string; id?: number }): Promise<{ status: number; data: string }>
   secretGet(o: { key: string }): Promise<{ value: string | null }>
   secretSet(o: { key: string; value: string | null }): Promise<void>
   openExternal(o: { url: string }): Promise<void>
@@ -42,7 +42,14 @@ export function androidPlatform(): Platform {
   const no = async (): Promise<never> => { throw new Error('ใช้ได้เฉพาะบนคอมพิวเตอร์ / Desktop only') }
   let tell: (s: UpdateState) => void = () => {}
   let latest: { version: string; url: string; sha256: string; size: number; notes?: string } | null = null
-  const fetchUrl = async (url: string): Promise<FetchResult> => { const r = await n.fetch({ url }); return { status: r.status, bytes: b64.from(r.data), headers: {} } }
+  const waiting = new Map<number, (got: number, total: number) => void>()
+  let fetches = 0
+  void n.addListener('fetchProgress', (e) => waiting.get(e.id)?.(e.got, e.total))
+  const fetchUrl = async (url: string, progress?: (got: number, total: number) => void): Promise<FetchResult> => {
+    const id = progress && ++fetches
+    if (id) waiting.set(id, progress)
+    try { const r = await n.fetch({ url, id }); return { status: r.status, bytes: b64.from(r.data), headers: {} } } finally { if (id) waiting.delete(id) }
+  }
   const resolve = async (root: string, rel: string, create?: boolean) => {
     let at = root
     const parts = safeParts(rel)
@@ -66,7 +73,11 @@ export function androidPlatform(): Platform {
     fetch: fetchUrl, secretGet: async (key) => (await n.secretGet({ key })).value ?? null, secretSet: (key, value) => n.secretSet({ key, value }),
     openExternal: (url) => void n.openExternal({ url }), reveal: () => {},
     exec: no, terminal: no, lspServers: async () => [], lsp: no,
-    extInstall: async (id, files) => { await n.extRemove({ id }); for (const [rel, d] of Object.entries(files)) await n.extWrite({ id, rel, data: b64.to(d) }) },
+    extInstall: async (id, files, progress) => {
+      await n.extRemove({ id })
+      const all = Object.entries(files)
+      for (const [i, [rel, d]] of all.entries()) { await n.extWrite({ id, rel, data: b64.to(d) }); progress?.(i + 1, all.length) }
+    },
     extRemove: (id) => n.extRemove({ id }), extList: async () => (await n.extList()).ids,
     extRead: async (id, rel) => { const { data } = await n.extRead({ id, rel }); return data ? b64.from(data) : null },
     extHost: async () => workerHost(),
