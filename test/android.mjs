@@ -57,7 +57,7 @@ try {
     const { data } = await n.fetch({ url: 'https://raw.githubusercontent.com/erkawit/ingun-text-editor/main/package-lock.json', id: 7001 })
     return { last: seen.filter((e) => e.id === 7001).at(-1), size: atob(data).length }
   })
-  assert.ok(told.last && told.last.got > 0 && told.last.got <= told.size, JSON.stringify(told))
+  assert.deepEqual([told.last?.got, told.last?.total], [told.size, told.size])
   console.log('ok    native calls and download progress', JSON.stringify(told))
 
   // Writing and highlighting.

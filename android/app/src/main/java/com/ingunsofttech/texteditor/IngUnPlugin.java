@@ -317,6 +317,11 @@ public class IngUnPlugin extends Plugin {
 
     // --- network ---------------------------------------------------------------------------
     private static HttpURLConnection connect(String address) throws IOException {
+        return connect(address, false);
+    }
+
+    /** With sized, the answer comes uncompressed, so that its length is known from the start. */
+    private static HttpURLConnection connect(String address, boolean sized) throws IOException {
         for (int hop = 0; hop < 6; hop++) {
             URL url = new URL(address);
             if (!"https".equals(url.getProtocol())) throw new IOException("Only https addresses can be fetched");
@@ -325,6 +330,7 @@ public class IngUnPlugin extends Plugin {
             c.setConnectTimeout(20000);
             c.setReadTimeout(30000);
             c.setRequestProperty("User-Agent", "Mozilla/5.0 TextEditor");
+            if (sized) c.setRequestProperty("Accept-Encoding", "identity");
             int code = c.getResponseCode();
             if (code < 300 || code > 399 || c.getHeaderField("Location") == null) return c;
             address = new URL(url, c.getHeaderField("Location")).toString();
@@ -336,10 +342,10 @@ public class IngUnPlugin extends Plugin {
     @PluginMethod
     public void fetch(PluginCall call) {
         work(call, () -> {
-            HttpURLConnection c = connect(call.getString("url", ""));
+            int id = call.getInt("id", 0);
+            HttpURLConnection c = connect(call.getString("url", ""), id != 0);
             try (InputStream in = c.getResponseCode() >= 400 ? c.getErrorStream() : c.getInputStream()) {
-                int id = call.getInt("id", 0);
-                // Unknown (-1) becomes 0; so does a compressed answer, whose length says nothing about what is read here.
+                // Unknown (-1) becomes 0.
                 long total = Math.max(0, c.getContentLengthLong());
                 long[] told = { 0 };
                 Count count = id == 0 ? null : (got) -> {

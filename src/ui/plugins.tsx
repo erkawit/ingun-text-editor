@@ -87,7 +87,7 @@ function InstalledRow({ x }: { x: Installed }) {
   </article>
 }
 export function Extensions() {
-  const t = useRef(0), at = tab.value ?? (installed.value.length ? 'mine' : 'market')
+  const t = useRef(0), [first] = useState<'market' | 'mine'>(installed.peek().length ? 'mine' : 'market'), at = tab.value ?? first
   useEffect(() => { if (at === 'market' && !found.peek()) void market() }, [at])
   const shown = shownPlugin.value
   if (narrow.value && shown) return <PluginPage key={shown.id} id={shown.id} item={shown.item} />

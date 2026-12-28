@@ -198,6 +198,8 @@ exports.activate = (ctx) => {
     await page.locator('button.danger').waitFor()
     await page.locator('.md', { hasText: 'From the package' }).waitFor()
     assert.equal(await t.page.locator('.dl').count(), 0)
+    // Installing leaves the list where it was.
+    await row.locator('.have').waitFor()
     await page.locator('button.danger').click(); await t.page.locator('.dialog button.danger').click()
     await page.locator('.acts .primary').waitFor()
     return t
