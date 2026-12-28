@@ -18,9 +18,9 @@ TOUR: {
     [2.4, 93, "ตั้งค่า", "Settings", "ภาษา ธีม ตัวอักษร คีย์ลัด และอัปเดต", "Language, theme, text, shortcuts and updates"],
     [85, 98, "แถบสถานะ", "Status bar", "กดเพื่อเปลี่ยนย่อหน้า รหัสอักขระ ตัวจบบรรทัด และภาษาของไฟล์", "Click to change indentation, encoding, line endings and language"]],
   android: [
-    [9, 2.8, "เมนู", "Menu", "เปิด บันทึก ค้นหา และตั้งค่า", "Open, save, search and settings"],
-    [92, 2.8, "บันทึก", "Save", "บันทึกไฟล์ที่กำลังแก้", "Saves the file you are editing"],
-    [20, 8, "แท็บ", "Tabs", "ไฟล์ที่เปิดอยู่ ปัดเพื่อดูไฟล์อื่น", "Your open files. Swipe for more"],
+    [70, 3.3, "ค้นหาในไฟล์", "Find in file", "หาคำในไฟล์ที่เปิดอยู่", "Looks for words in the open file"],
+    [81, 3.3, "บันทึก", "Save", "บันทึกไฟล์ที่กำลังแก้ ใต้ชื่อไฟล์จะบอกถ้ายังไม่บันทึก", "Saves the file you are editing. Unsaved changes are noted under its name"],
+    [93, 3.3, "เมนู", "Menu", "คำสั่งอื่นทั้งหมด รวมถึงตั้งค่า เลื่อนขึ้นมาจากด้านล่าง", "Every other command, and the settings. It rises from the bottom"],
     [50, 91, "แถบสัญลักษณ์", "Symbol bar", "เลิกทำ แท็บ ลูกศร และวงเล็บ ปัดเพื่อดูตัวอื่น", "Undo, Tab, arrows and brackets. Swipe for more"],
     [30, 97, "แถบหลัก", "Main bar", "สลับระหว่างแก้ไข ไฟล์ ค้นหา ปลั๊กอิน และ Claude", "Switch between Edit, Files, Search, Plugins and Claude"]]
 },
@@ -40,7 +40,7 @@ th: { t: "หน้าแรก", h: "สวัสดี มาเขียน�
 <h2>สามอย่างแรกที่ควรลอง</h2><ol class="steps">
 <li><span data-p="pc">กด [[Ctrl+K Ctrl+O]] แล้วเลือกโฟลเดอร์งานของคุณ</span><span data-p="android">แตะ {{ไฟล์}} แล้วแตะ {{เปิดโฟลเดอร์}}</span></li>
 <li><span data-p="pc">กด [[Ctrl+P]] แล้วพิมพ์ชื่อไฟล์บางส่วนเพื่อเปิด</span><span data-p="android">แตะชื่อไฟล์เพื่อเปิด แล้วเริ่มพิมพ์ได้เลย</span></li>
-<li><span data-p="pc">กด [[Ctrl+Shift+P]] แล้วดูว่าแอพทำอะไรได้บ้าง</span><span data-p="android">แตะโลโก้มุมซ้ายบนเพื่อดูเมนู</span></li></ol>
+<li><span data-p="pc">กด [[Ctrl+Shift+P]] แล้วดูว่าแอพทำอะไรได้บ้าง</span><span data-p="android">แตะจุดสามจุดมุมขวาบนเพื่อดูเมนู</span></li></ol>
 <div class="tip"><b>น้อง IngUn กระซิบ</b>อ่านถึงท้ายบทแล้วจะได้เครื่องหมายถูกในสารบัญ ลองเก็บให้ครบทุกบทนะ</div>` },
 en: { t: "Welcome", h: "Hello! Let’s write something together", s: "Short pages you can read one at a time, with things to try right here. Your real files are never touched.", b: `
 <p>Choose your device first. The steps, pictures and shortcuts on every page follow it. The pictures show the app in Thai; you can switch it to English in the settings.</p>
@@ -48,7 +48,7 @@ en: { t: "Welcome", h: "Hello! Let’s write something together", s: "Short page
 <h2>Three things to try first</h2><ol class="steps">
 <li><span data-p="pc">Press [[Ctrl+K Ctrl+O]] and choose the folder you work in.</span><span data-p="android">Tap {{Files}}, then {{Open folder}}.</span></li>
 <li><span data-p="pc">Press [[Ctrl+P]] and type part of a file name to open it.</span><span data-p="android">Tap a file to open it and start typing.</span></li>
-<li><span data-p="pc">Press [[Ctrl+Shift+P]] to see everything the app can do.</span><span data-p="android">Tap the logo at the top left to see the menu.</span></li></ol>
+<li><span data-p="pc">Press [[Ctrl+Shift+P]] to see everything the app can do.</span><span data-p="android">Tap the three dots at the top right to see the menu.</span></li></ol>
 <div class="tip"><b>A tip from the IngUn cat</b>Reach the end of a page and it gets a tick in the contents. Can you collect them all?</div>` } },
 
 { id: "install", g: "start", mood: "open",
@@ -71,10 +71,12 @@ en: { t: "Install the app", s: "Choose the right file, then open it the first ti
 
 { id: "screen", g: "start", mood: "look",
 th: { t: "ทัวร์หน้าจอ", s: "รู้จักปุ่มสำคัญในหนึ่งนาที", b: `
-<h2>อะไรอยู่ตรงไหน</h2><div data-demo="tour"></div>
+<h2>อะไรอยู่ตรงไหน</h2><div data-demo="tour"></div><p data-p="android">ถ้าเปิดไว้ตั้งแต่สองไฟล์ จะมีแท็บให้สลับใต้แถบบน</p>
+<h2>หน้าแรกของแอพ</h2><p>เมื่อยังไม่เปิดไฟล์ จะเห็นปุ่มใหญ่สี่ปุ่ม คือ {{ไฟล์ใหม่}} {{เปิดไฟล์}} {{เปิดโฟลเดอร์}} และ {{คุยกับ Claude}} ด้านล่างมีไฟล์ที่เปิดล่าสุด และทางลัดไปธีมสี ปลั๊กอิน ตั้งค่า และคู่มือนี้</p><figure class="pic" data-shot="phone-home" data-p="android" data-alt="หน้าแรกบนมือถือ"></figure>
 <h2>เปลี่ยนเป็นภาษาอังกฤษ</h2><p>เปิด {{ตั้งค่า}} แล้วเลือกที่ {{ภาษา / Language}} หน้าจอจะเปลี่ยนทันที</p>` },
 en: { t: "Tour of the screen", s: "The buttons that matter, in a minute", b: `
-<h2>What is where</h2><div data-demo="tour"></div>
+<h2>What is where</h2><div data-demo="tour"></div><p data-p="android">With two or more files open, tabs appear under the top bar.</p>
+<h2>The start page</h2><p>With no file open you see four large buttons: {{New file}}, {{Open file}}, {{Open folder}} and {{Chat with Claude}}. Below them are your recent files and links to colour themes, plugins, settings and this guide.</p><figure class="pic" data-shot="phone-home" data-p="android" data-alt="The start page on a phone, in Thai"></figure>
 <h2>Switch to English</h2><p>The app starts in Thai. Open {{ตั้งค่า}} (Settings) and choose English at {{ภาษา / Language}}. The screen changes at once.</p>` } },
 
 { id: "files", g: "daily", mood: "open",
@@ -82,13 +84,13 @@ th: { t: "เปิดและบันทึกไฟล์", s: "เปิด
 <h2>เปิดไฟล์</h2><ul data-p="pc"><li>[[Ctrl+O]] เปิดไฟล์ และ [[Ctrl+K Ctrl+O]] เปิดทั้งโฟลเดอร์</li><li>ลากไฟล์จากเครื่องมาวางในหน้าต่างก็ได้</li><li>เปิดโฟลเดอร์แล้ว กด [[Ctrl+P]] เพื่อไปที่ไฟล์จากชื่อ</li></ul><p data-p="android">แตะ {{ไฟล์}} ที่แถบล่าง แล้วเลือก {{เปิดโฟลเดอร์}} หรือ {{เปิดไฟล์}}</p>
 <div data-demo="palette"></div>
 <h2>สร้าง เปลี่ยนชื่อ และลบ</h2><p><span data-p="pc">คลิกขวาที่ไฟล์หรือโฟลเดอร์</span><span data-p="android">แตะค้างที่ไฟล์หรือโฟลเดอร์</span>ในรายชื่อเพื่อดูคำสั่ง ปุ่มสร้างไฟล์และโฟลเดอร์อยู่ด้านบนของรายชื่อ</p><p data-p="pc">ไฟล์ที่ลบจะไปอยู่ในถังขยะของเครื่อง กู้คืนได้</p><div class="warn" data-p="android"><b>บน Android ลบแล้วกู้คืนไม่ได้</b>แอพจะถามก่อนลบทุกครั้ง</div>
-<h2>บันทึก</h2><p><span data-p="pc">กด [[Ctrl+S]] เพื่อบันทึก หรือ [[Ctrl+Shift+S]] เพื่อบันทึกเป็นไฟล์ใหม่</span><span data-p="android">แตะรูปแผ่นดิสก์มุมขวาบน</span> จุดบนแท็บบอกว่ามีงานที่ยังไม่บันทึก</p><ul><li>ปิดแอพโดยยังไม่บันทึก งานจะยังอยู่เมื่อเปิดใหม่ แต่ถ้าปิดแท็บ แอพจะถามว่าให้บันทึกไหม</li><li>ให้บันทึกเองได้ที่ {{ตั้งค่า}} หัวข้อ {{บันทึกอัตโนมัติ}}</li><li>ถ้าโปรแกรมอื่นแก้ไฟล์เดียวกัน แอพจะโหลดใหม่ให้ หรือถามก่อนถ้าคุณมีงานค้างอยู่</li></ul>
+<h2>บันทึก</h2><p><span data-p="pc">กด [[Ctrl+S]] เพื่อบันทึก หรือ [[Ctrl+Shift+S]] เพื่อบันทึกเป็นไฟล์ใหม่</span><span data-p="android">แตะรูปแผ่นดิสก์ด้านบน</span> <span data-p="pc">จุดบนแท็บบอกว่ามีงานที่ยังไม่บันทึก</span><span data-p="android">ถ้ามีงานที่ยังไม่บันทึก จะเห็นคำว่า {{ยังไม่บันทึก}} ใต้ชื่อไฟล์</span></p><ul><li>ปิดแอพโดยยังไม่บันทึก งานจะยังอยู่เมื่อเปิดใหม่ แต่ถ้าปิดแท็บ แอพจะถามว่าให้บันทึกไหม</li><li>ให้บันทึกเองได้ที่ {{ตั้งค่า}} หัวข้อ {{บันทึกอัตโนมัติ}}</li><li>ถ้าโปรแกรมอื่นแก้ไฟล์เดียวกัน แอพจะโหลดใหม่ให้ หรือถามก่อนถ้าคุณมีงานค้างอยู่</li></ul>
 <h2>ไฟล์ที่ไม่ใช่ข้อความ</h2><p>รูปภาพจะแสดงเป็นภาพ ส่วนไฟล์อื่นแสดงเป็นเลขฐานสิบหก <span data-p="pc">คลิกที่ไบต์</span><span data-p="android">แตะที่ไบต์</span>แล้วพิมพ์เลขสองตัวเพื่อแก้ เปิดไฟล์ได้ใหญ่สุด 400 MB</p>` },
 en: { t: "Open and save files", s: "One file at a time, or a whole folder", b: `
 <h2>Open files</h2><ul data-p="pc"><li>[[Ctrl+O]] opens a file and [[Ctrl+K Ctrl+O]] opens a whole folder.</li><li>You can also drop files on the window.</li><li>With a folder open, press [[Ctrl+P]] to go to a file by name.</li></ul><p data-p="android">Tap {{Files}} at the bottom, then {{Open folder}} or {{Open file}}.</p>
 <div data-demo="palette"></div>
 <h2>Create, rename and delete</h2><p><span data-p="pc">Right-click a file or folder in the list</span><span data-p="android">Press and hold a file or folder in the list</span> to see its commands. The buttons for a new file and folder are above the list.</p><p data-p="pc">Deleted files go to your computer’s trash, where you can restore them.</p><div class="warn" data-p="android"><b>On Android, deleting cannot be undone</b>The app always asks first.</div>
-<h2>Save</h2><p><span data-p="pc">Press [[Ctrl+S]] to save, or [[Ctrl+Shift+S]] to save as a new file.</span><span data-p="android">Tap the disk at the top right.</span> A dot on the tab means there are unsaved changes.</p><ul><li>Close the app without saving and your work is still there next time. Close a tab and the app asks whether to save.</li><li>To save by itself, open {{Settings}} and find {{Auto save}}.</li><li>If another program changes the same file, the app loads it again, or asks first if you have unsaved work.</li></ul>
+<h2>Save</h2><p><span data-p="pc">Press [[Ctrl+S]] to save, or [[Ctrl+Shift+S]] to save as a new file.</span><span data-p="android">Tap the disk at the top.</span> <span data-p="pc">A dot on the tab means there are unsaved changes.</span><span data-p="android">{{Not saved}} under the file name means there are unsaved changes.</span></p><ul><li>Close the app without saving and your work is still there next time. Close a tab and the app asks whether to save.</li><li>To save by itself, open {{Settings}} and find {{Auto save}}.</li><li>If another program changes the same file, the app loads it again, or asks first if you have unsaved work.</li></ul>
 <h2>Files that are not text</h2><p>Pictures are shown as pictures. Other files are shown as hex: <span data-p="pc">click a byte</span><span data-p="android">tap a byte</span> and type two digits to change it. Files can be up to 400 MB.</p>` } },
 
 { id: "edit", g: "daily", mood: "wink",
@@ -96,24 +98,24 @@ th: { t: "แก้ไขให้เร็วขึ้น", s: "แก้หล
 <div data-p="pc"><h2>แก้หลายจุดพร้อมกัน</h2><ul><li>เลือกคำหนึ่ง แล้วกด [[Ctrl+D]] เพื่อเลือกคำเดียวกันจุดถัดไป พิมพ์ครั้งเดียวเปลี่ยนทุกจุด</li><li data-p="windows linux">กด [[Ctrl]] ค้างแล้วคลิก เพื่อเพิ่มเคอร์เซอร์</li><li data-p="mac">กด [[⌘]] ค้างแล้วคลิก เพื่อเพิ่มเคอร์เซอร์</li><li>กด [[Alt]] ค้างแล้วลาก เพื่อเลือกเป็นกรอบสี่เหลี่ยม</li></ul></div>
 <div data-p="android"><h2>แถบสัญลักษณ์</h2><p>เหนือแป้นพิมพ์มีปุ่มเลิกทำ แท็บ ลูกศร และวงเล็บ ปัดไปทางซ้ายเพื่อดูตัวอื่น วงเล็บและเครื่องหมายคำพูดจะใส่ให้เป็นคู่ ถ้าไม่ต้องการ ปิดได้ในตั้งค่า</p></div>
 <h2>พับโค้ด</h2><p>กดลูกศรข้างเลขบรรทัดเพื่อย่อส่วนนั้น<span data-p="pc"> หรือกด [[Ctrl+K Ctrl+0]] เพื่อพับทั้งหมด และ [[Ctrl+K Ctrl+J]] เพื่อขยาย</span></p>
-<h2>จัดรูปแบบโค้ด</h2><p><span data-p="pc">กด [[Alt+Shift+F]]</span><span data-p="android">แตะโลโก้ แล้วเลือก {{จัดรูปแบบเอกสาร}}</span> ใช้ได้เลยกับ JavaScript, TypeScript, HTML, CSS, JSON, YAML, Markdown และ GraphQL ภาษาอื่นเพิ่มได้ด้วยปลั๊กอิน<span data-p="pc">หรือตัวช่วยของภาษานั้น</span></p><p>ให้จัดทุกครั้งที่บันทึกได้ โดยเปิด {{จัดรูปแบบโค้ดเมื่อบันทึก}} ในตั้งค่า</p>
-<h2>ดูตัวอย่าง Markdown</h2><p>เปิดไฟล์ .md แล้ว<span data-p="pc">กด [[Ctrl+Shift+V]]</span><span data-p="android">แตะโลโก้ แล้วเลือก {{ดูตัวอย่าง Markdown}}</span> หน้าตัวอย่างจะเปลี่ยนตามที่คุณพิมพ์</p>` },
+<h2>จัดรูปแบบโค้ด</h2><p><span data-p="pc">กด [[Alt+Shift+F]]</span><span data-p="android">แตะเมนูจุดสามจุด แล้วเลือก {{จัดรูปแบบเอกสาร}}</span> ใช้ได้เลยกับ JavaScript, TypeScript, HTML, CSS, JSON, YAML, Markdown และ GraphQL ภาษาอื่นเพิ่มได้ด้วยปลั๊กอิน<span data-p="pc">หรือตัวช่วยของภาษานั้น</span></p><p>ให้จัดทุกครั้งที่บันทึกได้ โดยเปิด {{จัดรูปแบบโค้ดเมื่อบันทึก}} ในตั้งค่า</p>
+<h2>ดูตัวอย่าง Markdown</h2><p>เปิดไฟล์ .md แล้ว<span data-p="pc">กด [[Ctrl+Shift+V]]</span><span data-p="android">แตะเมนูจุดสามจุด แล้วเลือก {{ดูตัวอย่าง Markdown}}</span> หน้าตัวอย่างจะเปลี่ยนตามที่คุณพิมพ์</p>` },
 en: { t: "Edit faster", s: "Many places at once, folding and formatting", b: `
 <div data-p="pc"><h2>Edit many places at once</h2><ul><li>Select a word and press [[Ctrl+D]] to add the next match. Type once and every one changes.</li><li data-p="windows linux">Hold [[Ctrl]] and click to add a cursor.</li><li data-p="mac">Hold [[⌘]] and click to add a cursor.</li><li>Hold [[Alt]] and drag to select a rectangle.</li></ul></div>
 <div data-p="android"><h2>The symbol bar</h2><p>Above the keyboard are undo, Tab, arrows and brackets. Swipe left for more. Brackets and quotes come in pairs. You can turn the bar off in the settings.</p></div>
 <h2>Fold code</h2><p>Press the arrow beside a line number to fold that part.<span data-p="pc"> [[Ctrl+K Ctrl+0]] folds everything and [[Ctrl+K Ctrl+J]] opens it again.</span></p>
-<h2>Format code</h2><p><span data-p="pc">Press [[Alt+Shift+F]].</span><span data-p="android">Tap the logo and choose {{Format document}}.</span> It works straight away for JavaScript, TypeScript, HTML, CSS, JSON, YAML, Markdown and GraphQL. Plugins <span data-p="pc">or a language’s own helper </span>add more.</p><p>To format on every save, turn on {{Format on save}} in the settings.</p>
-<h2>Preview Markdown</h2><p>Open an .md file and <span data-p="pc">press [[Ctrl+Shift+V]]</span><span data-p="android">tap the logo, then {{Preview Markdown}}</span>. The preview changes as you type.</p>` } },
+<h2>Format code</h2><p><span data-p="pc">Press [[Alt+Shift+F]].</span><span data-p="android">Tap the three dots and choose {{Format document}}.</span> It works straight away for JavaScript, TypeScript, HTML, CSS, JSON, YAML, Markdown and GraphQL. Plugins <span data-p="pc">or a language’s own helper </span>add more.</p><p>To format on every save, turn on {{Format on save}} in the settings.</p>
+<h2>Preview Markdown</h2><p>Open an .md file and <span data-p="pc">press [[Ctrl+Shift+V]]</span><span data-p="android">tap the three dots, then {{Preview Markdown}}</span>. The preview changes as you type.</p>` } },
 
 { id: "search", g: "daily", mood: "look",
 th: { t: "ค้นหาและแทนที่", s: "หาในไฟล์เดียว หรือทั้งโฟลเดอร์", b: `
-<h2>ในไฟล์ที่เปิดอยู่</h2><p><span data-p="pc">กด [[Ctrl+F]] เพื่อค้นหา หรือ [[Ctrl+H]] เพื่อค้นหาและแทนที่</span><span data-p="android">แตะโลโก้ แล้วเลือก {{ค้นหาในไฟล์}} หรือ {{ค้นหาและแทนที่}}</span></p>
+<h2>ในไฟล์ที่เปิดอยู่</h2><p><span data-p="pc">กด [[Ctrl+F]] เพื่อค้นหา หรือ [[Ctrl+H]] เพื่อค้นหาและแทนที่</span><span data-p="android">แตะแว่นขยายด้านบนเพื่อค้นหา หรือแตะเมนูจุดสามจุด แล้วเลือก {{ค้นหาและแทนที่}}</span></p>
 <h2>ทุกไฟล์ในโฟลเดอร์</h2><ol class="steps"><li><span data-p="pc">กด [[Ctrl+Shift+F]]</span><span data-p="android">แตะ {{ค้นหา}} ที่แถบล่าง</span></li><li>พิมพ์คำที่ต้องการ แล้วกดผลลัพธ์เพื่อไปที่จุดนั้น</li><li>ถ้าจะแทนที่ พิมพ์คำใหม่ แล้วกด {{แทนที่ทั้งหมด}} แอพจะบอกจำนวนจุดและให้ยืนยันก่อน</li></ol>
 <figure class="pic" data-shot="search" data-p="pc" data-alt="ผลการค้นหาแยกตามไฟล์ และทำสีคำที่ตรงกัน"></figure>
 <h2>ค้นให้ตรงขึ้น</h2><ul><li>[[Aa]] ตัวพิมพ์เล็กใหญ่ต้องตรงกัน</li><li>[[ab]] ต้องตรงทั้งคำ</li><li>[[.*]] ค้นด้วย Regex</li><li>{{เลือกเฉพาะบางไฟล์}} จำกัดชนิดหรือโฟลเดอร์ เช่น <code>*.ts, src/**</code></li></ul>
 <div class="warn"><b>แทนที่แล้วบันทึกทันที</b>การแทนที่ทั้งโฟลเดอร์จะบันทึกทุกไฟล์ที่เปลี่ยนให้เลย ตรวจผลการค้นหาก่อนกดยืนยัน</div>` },
 en: { t: "Search and replace", s: "In one file, or in a whole folder", b: `
-<h2>In the open file</h2><p><span data-p="pc">Press [[Ctrl+F]] to find, or [[Ctrl+H]] to find and replace.</span><span data-p="android">Tap the logo and choose {{Find in file}} or {{Find and replace}}.</span></p>
+<h2>In the open file</h2><p><span data-p="pc">Press [[Ctrl+F]] to find, or [[Ctrl+H]] to find and replace.</span><span data-p="android">Tap the magnifier at the top to find, or the three dots and {{Find and replace}}.</span></p>
 <h2>In every file of a folder</h2><ol class="steps"><li><span data-p="pc">Press [[Ctrl+Shift+F]].</span><span data-p="android">Tap {{Search}} at the bottom.</span></li><li>Type what you are looking for, then press a result to go there.</li><li>To replace, type the new words and press {{Replace all}}. The app tells you how many places will change and asks you to confirm.</li></ol>
 <figure class="pic" data-shot="search" data-p="pc" data-alt="Results are grouped by file, with the matches marked"></figure>
 <h2>Narrow it down</h2><ul><li>[[Aa]] matches capital and small letters exactly</li><li>[[ab]] matches whole words</li><li>[[.*]] searches with a regex</li><li>{{Limit to some files}} keeps to a type or folder, such as <code>*.ts, src/**</code></li></ul>
@@ -193,37 +195,39 @@ en: { t: "Models and cost", s: "Match the model to the job", b: `
 
 { id: "plugins", g: "help", mood: "wink",
 th: { t: "ปลั๊กอิน", s: "เพิ่มธีม ภาษา และเครื่องมือ", b: `
-<h2>ค้นหาและติดตั้ง</h2><ol class="steps"><li><span data-p="pc">กด [[Ctrl+Shift+X]]</span><span data-p="android">แตะ {{ปลั๊กอิน}} ที่แถบล่าง</span></li><li>พิมพ์ชื่อ หรือเลือกหมวด เช่น {{ธีมสี}}</li><li>กด {{ติดตั้ง}} ถ้าปลั๊กอินมีโค้ด แอพจะบอกชื่อผู้เผยแพร่และให้ยืนยันก่อน</li></ol><p>มีไฟล์ .vsix อยู่แล้ว กดรูปดาวน์โหลดด้านบนของแผงเพื่อติดตั้งจากไฟล์</p>
+<h2>ค้นหาและติดตั้ง</h2><ol class="steps"><li><span data-p="pc">กด [[Ctrl+Shift+X]]</span><span data-p="android">แตะ {{ปลั๊กอิน}} ที่แถบล่าง</span></li><li>พิมพ์ชื่อ หรือเลือกหมวด เช่น {{ธีมสี}}</li><li>กดชื่อปลั๊กอินเพื่อดูรายละเอียด เช่น สิ่งที่เพิ่มให้ คะแนน และใช้กับเครื่องนี้ได้แค่ไหน<span data-p="android"> แตะลูกศรมุมซ้ายบนเพื่อกลับ</span></li><li>กด {{ติดตั้ง}} ถ้าปลั๊กอินมีโค้ด แอพจะบอกชื่อผู้เผยแพร่และให้ยืนยันก่อน</li></ol><p>แถบเปอร์เซ็นต์บอกว่าโหลดถึงไหนแล้ว กดติดตั้งหลายตัวได้เลย แอพจะทำทีละตัวตามคิว</p>
+<p>มีไฟล์ .vsix อยู่แล้ว <span data-p="pc">กดไอคอนด้านบนของแผงปลั๊กอิน</span><span data-p="android">เปิดแท็บ {{ติดตั้งแล้ว}} เลื่อนลงล่างสุด แล้วแตะ {{ติดตั้งจากไฟล์ .vsix}}</span></p>
+<h2>ปิดหรือถอนปลั๊กอิน</h2><p>แท็บ {{ติดตั้งแล้ว}} มีสวิตช์เปิดปิดของแต่ละตัว ถ้าจะถอน กดชื่อปลั๊กอิน แล้วกด {{ถอนออก}} แอพจะให้ยืนยันก่อน</p>
 <h2>ปลั๊กอินไหนใช้ได้</h2><ul><li><b>ใช้ได้เต็มที่:</b> ธีมสี ไอคอนไฟล์ ภาษา และ snippet</li><li><b>ใช้ได้บางส่วน:</b> ปลั๊กอินที่มีโค้ด<span data-p="android"> เฉพาะตัวที่รองรับเบราว์เซอร์</span></li><li><b>ยังใช้ไม่ได้:</b> ตัวดีบัก แผงด้านข้างหรือหน้าเว็บของปลั๊กอิน โน้ตบุ๊ก และปลั๊กอินที่ Microsoft ให้ใช้เฉพาะ VS Code</li></ul><p>แอพค้นหาจาก Open VSX ซึ่งไม่ใช่ร้านเดียวกับ VS Code บางตัวจึงอาจไม่มี</p>
-<div class="warn"><b>ติดตั้งเฉพาะที่ไว้ใจ</b>ปลั๊กอินที่มีโค้ดเข้าถึงไฟล์<span data-p="android">ที่คุณเปิด</span>ได้<span data-p="pc">เหมือนโปรแกรมทั่วไป</span></div>
-<h2>ปิดหรือถอนออก</h2><p>เปิดแท็บ {{ติดตั้งแล้ว}} แล้วกด {{ปิดไว้ก่อน}} หรือ {{ถอนออก}}</p>` },
+<div class="warn"><b>ติดตั้งเฉพาะที่ไว้ใจ</b>ปลั๊กอินที่มีโค้ดเข้าถึงไฟล์<span data-p="android">ที่คุณเปิด</span>ได้<span data-p="pc">เหมือนโปรแกรมทั่วไป</span></div>` },
 en: { t: "Plugins", s: "Add themes, languages and tools", b: `
-<h2>Find and install</h2><ol class="steps"><li><span data-p="pc">Press [[Ctrl+Shift+X]].</span><span data-p="android">Tap {{Plugins}} at the bottom.</span></li><li>Type a name, or choose a group such as {{Themes}}.</li><li>Press {{Install}}. If the plugin contains code, the app names the publisher and asks you to confirm.</li></ol><p>If you have a .vsix file, press the download button at the top of the panel to install from it.</p>
+<h2>Find and install</h2><ol class="steps"><li><span data-p="pc">Press [[Ctrl+Shift+X]].</span><span data-p="android">Tap {{Plugins}} at the bottom.</span></li><li>Type a name, or choose a group such as {{Themes}}.</li><li>Press a plugin’s name for its details, such as what it adds, its rating and how well it works on this device.<span data-p="android"> The arrow at the top left takes you back.</span></li><li>Press {{Install}}. If the plugin contains code, the app names the publisher and asks you to confirm.</li></ol><p>A bar shows how much has downloaded. You can start several, and the app installs them one after another.</p>
+<p>If you have a .vsix file, <span data-p="pc">press the icon at the top of the plugin panel.</span><span data-p="android">open the {{Installed}} tab, scroll to the end and tap {{Install from a .vsix file}}.</span></p>
+<h2>Turn off or uninstall a plugin</h2><p>The {{Installed}} tab has a switch for each plugin. To remove one, press its name, then {{Uninstall}}. The app asks you to confirm.</p>
 <h2>Which plugins work</h2><ul><li><b>Fully:</b> colour themes, file icons, languages and snippets</li><li><b>Partly:</b> plugins that contain code<span data-p="android">, if they are made to run in a browser</span></li><li><b>Not yet:</b> debuggers, side panels or web pages from plugins, notebooks, and plugins Microsoft allows only in VS Code</li></ul><p>The app searches Open VSX, which is not the same shop as VS Code’s, so some may be missing.</p>
-<div class="warn"><b>Install only what you trust</b>A plugin with code can reach <span data-p="pc">your files like any program</span><span data-p="android">the files you open</span>.</div>
-<h2>Turn off or remove</h2><p>Open the {{Installed}} tab and press {{Turn off}} or {{Uninstall}}.</p>` } },
+<div class="warn"><b>Install only what you trust</b>A plugin with code can reach <span data-p="pc">your files like any program</span><span data-p="android">the files you open</span>.</div>` } },
 
 { id: "settings", g: "help", mood: "happy",
 th: { t: "ปรับให้ถนัด", s: "ธีม ตัวอักษร ภาษา และคีย์ลัด", b: `
-<h2>เปิดการตั้งค่า</h2><p><span data-p="pc">กด {{ตั้งค่า}} มุมซ้ายล่าง หรือ [[Ctrl+,]]</span><span data-p="android">แตะโลโก้ แล้วเลือก {{ตั้งค่า}}</span> ทุกอย่างเปลี่ยนทันที ไม่ต้องกดบันทึก</p>
+<h2>เปิดการตั้งค่า</h2><p><span data-p="pc">กด {{ตั้งค่า}} มุมซ้ายล่าง หรือ [[Ctrl+,]]</span><span data-p="android">แตะไอคอนตั้งค่าข้างจุดสามจุดด้านบน ถ้ากำลังเปิดไฟล์อยู่ ให้แตะจุดสามจุด แล้วเลือก {{ตั้งค่า}}</span> ทุกอย่างเปลี่ยนทันที ไม่ต้องกดบันทึก หน้านี้แบ่งเป็นหมวด กดชื่อหมวดเพื่อข้ามไปได้</p>
 <figure class="pic" data-shot="settings" data-p="pc" data-alt="หน้าตั้งค่า หัวข้อหน้าตาและการแก้ไข"></figure>
 <ul><li>{{ธีมสี}} มี 67 แบบ และเพิ่มได้ด้วยปลั๊กอิน<span data-p="pc"> กด [[Ctrl+K Ctrl+T]] เพื่อลองดูทีละธีม</span></li><li>{{สลับมืดและสว่างตามเครื่อง}} เปลี่ยนโทนตามระบบ</li><li>{{ขนาดตัวอักษร}} ตั้งแต่ 8 ถึง 40<span data-p="pc"> หรือกด [[Ctrl+=]] และ [[Ctrl+-]]</span></li><li>{{ตัดบรรทัดยาวให้พอดีจอ}} ไม่ต้องเลื่อนไปทางขวา</li></ul>
 <div data-p="pc"><h2>เปลี่ยนคีย์ลัด</h2><ol class="steps"><li>เลื่อนไปที่หัวข้อ {{ปุ่มลัด}} แล้วค้นหาคำสั่ง</li><li>กดปุ่มเดิมของคำสั่งนั้น แล้วกดปุ่มใหม่ที่ต้องการ</li><li>กด {{คืนค่าเดิม}} เมื่ออยากกลับไปใช้ของเดิม</li></ol></div>` },
 en: { t: "Make it yours", s: "Theme, text, language and shortcuts", b: `
-<h2>Open the settings</h2><p><span data-p="pc">Press {{Settings}} at the bottom left, or [[Ctrl+,]].</span><span data-p="android">Tap the logo and choose {{Settings}}.</span> Changes apply at once, with nothing to save.</p>
+<h2>Open the settings</h2><p><span data-p="pc">Press {{Settings}} at the bottom left, or [[Ctrl+,]].</span><span data-p="android">Tap the settings icon beside the three dots at the top. With a file open, tap the three dots and choose {{Settings}}.</span> Changes apply at once, with nothing to save. The page is split into sections; press a section’s name to jump to it.</p>
 <figure class="pic" data-shot="settings" data-p="pc" data-alt="The settings page, in Thai, with appearance and editing"></figure>
 <ul><li>{{Colour theme}}: 67 to choose from, and plugins add more.<span data-p="pc"> [[Ctrl+K Ctrl+T]] lets you try them one by one.</span></li><li>{{Follow the system light and dark mode}} changes with your device.</li><li>{{Font size}}: from 8 to 40<span data-p="pc">, or press [[Ctrl+=]] and [[Ctrl+-]]</span>.</li><li>{{Wrap long lines}}, so you never scroll sideways.</li></ul>
 <div data-p="pc"><h2>Change a shortcut</h2><ol class="steps"><li>Go to {{Keyboard shortcuts}} and search for the command.</li><li>Press its current shortcut, then the keys you want.</li><li>Press {{Reset}} to go back.</li></ol></div>` } },
 
 { id: "update", g: "help", mood: "open",
 th: { t: "อัปเดตแอพ", s: "แอพบอกเองเมื่อมีรุ่นใหม่", b: `
-<h2>อัปเดตในแอพ</h2><p>แอพตรวจหารุ่นใหม่ตอนเปิด ถ้ามี <span data-p="pc">จะเห็นปุ่มที่แถบล่าง</span><span data-p="android">ให้ดูที่หัวข้อ {{เกี่ยวกับ}} ในตั้งค่า</span> จะตรวจเองก็ได้ที่ {{ตั้งค่า}} หัวข้อ {{เกี่ยวกับ}} แล้วกด {{ตรวจหาอัปเดต}}</p>
+<h2>อัปเดตในแอพ</h2><p>แอพตรวจหารุ่นใหม่ตอนเปิด ถ้ามี <span data-p="pc">จะเห็นปุ่มที่แถบล่าง</span><span data-p="android">ให้ดูที่หัวข้อ {{เกี่ยวกับและอัปเดต}} ในตั้งค่า</span> จะตรวจเองก็ได้ที่ {{ตั้งค่า}} หัวข้อ {{เกี่ยวกับและอัปเดต}} แล้วกด {{ตรวจหาอัปเดต}}</p>
 <ol class="steps"><li>อ่านว่ามีอะไรเปลี่ยน แล้วกด {{ดาวน์โหลดและอัปเดต}}</li><li data-p="windows linux">เมื่อโหลดเสร็จ กด {{เปิดใหม่และอัปเดต}} งานที่ยังไม่บันทึกจะยังอยู่</li><li data-p="mac">เมื่อโหลดเสร็จ หน้าต่างจะเปิดขึ้น ดับเบิลคลิกไอคอนแอพ แล้วกด {{อัปเดต}}</li><li data-p="android">เมื่อโหลดเสร็จ ยืนยันการติดตั้งในหน้าต่างของ Android</li></ol>
 <div class="warn" data-p="android"><b>ใช้รุ่น 1.0.1 หรือ 1.1.0 อยู่</b>ปุ่มอัปเดตในสองรุ่นนี้ใช้ไม่ได้ ให้โหลดไฟล์ APK จาก<a href="/#download">หน้าดาวน์โหลด</a>แล้วติดตั้งทับหนึ่งครั้ง ไฟล์งานและการตั้งค่ายังอยู่ครบ ถ้า Android ถามว่าจะเปิดด้วยแอพไหน เลือก {{ตัวติดตั้งแพ็กเกจ}}</div>
 <p data-p="linux">ถ้าใช้รุ่น .tar.gz แอพจะพาไปหน้าดาวน์โหลดแทน</p>
 <h2>ไม่อยากให้ตรวจเอง</h2><p>ปิด {{ตรวจหาอัปเดตเมื่อเปิดแอพ}} ในหัวข้อเดียวกัน</p>` },
 en: { t: "Update the app", s: "The app tells you about new versions", b: `
-<h2>Update inside the app</h2><p>The app looks for a new version when it starts. If there is one, <span data-p="pc">a button appears in the bar at the bottom.</span><span data-p="android">you will find it under {{About}} in the settings.</span> To look yourself, open {{Settings}}, go to {{About}} and press {{Check for updates}}.</p>
+<h2>Update inside the app</h2><p>The app looks for a new version when it starts. If there is one, <span data-p="pc">a button appears in the bar at the bottom.</span><span data-p="android">you will find it under {{About and updates}} in the settings.</span> To look yourself, open {{Settings}}, go to {{About and updates}} and press {{Check for updates}}.</p>
 <ol class="steps"><li>Read what changed and press {{Download and update}}.</li><li data-p="windows linux">When it has downloaded, press {{Restart and update}}. Unsaved work is kept.</li><li data-p="mac">When it has downloaded, a window opens. Double-click the app icon and press {{Update}}.</li><li data-p="android">When it has downloaded, confirm the installation in the Android window.</li></ol>
 <div class="warn" data-p="android"><b>If you have version 1.0.1 or 1.1.0</b>The update button does not work in these two. Get the APK file from the <a href="/#download">download page</a> and install it over the old app once. Your files and settings stay. If Android asks which app should open it, choose {{Package installer}}.</div>
 <p data-p="linux">If you use the .tar.gz version, the app takes you to the download page instead.</p>
@@ -232,10 +236,10 @@ en: { t: "Update the app", s: "The app tells you about new versions", b: `
 { id: "keys", g: "help", mood: "wink",
 th: { t: "คีย์ลัด", s: "จำแค่สามปุ่มที่ใช้บ่อยก่อนก็พอ", b: `
 <div data-p="pc"><div data-demo="quiz"></div><h2>คีย์ลัดทั้งหมดที่ควรรู้</h2><p>ใช้ได้แม้แป้นพิมพ์อยู่ในภาษาไทย ถ้ามีสองชุดติดกัน ให้กดชุดแรก ปล่อย แล้วกดชุดที่สอง</p><div data-keys></div></div>
-<div class="tip" data-p="android"><b>บทนี้สำหรับคอมพิวเตอร์</b>บนมือถือ แตะโลโก้มุมซ้ายบนเพื่อดูคำสั่ง หรือเลือกอุปกรณ์อื่นด้านบนเพื่อดูคีย์ลัด</div>` },
+<div class="tip" data-p="android"><b>บทนี้สำหรับคอมพิวเตอร์</b>บนมือถือ แตะจุดสามจุดมุมขวาบนเพื่อดูคำสั่ง หรือเลือกอุปกรณ์อื่นด้านบนเพื่อดูคีย์ลัด</div>` },
 en: { t: "Shortcuts", s: "Three that you use often are enough to begin with", b: `
 <div data-p="pc"><div data-demo="quiz"></div><h2>The ones worth knowing</h2><p>They work even while the keyboard is set to Thai. Where two sets follow each other, press the first, let go, then press the second.</p><div data-keys></div></div>
-<div class="tip" data-p="android"><b>This page is for computers</b>On a phone, tap the logo at the top left for commands, or choose another device above to see the shortcuts.</div>` } },
+<div class="tip" data-p="android"><b>This page is for computers</b>On a phone, tap the three dots at the top right for commands, or choose another device above to see the shortcuts.</div>` } },
 
 { id: "faq", g: "help", mood: "look",
 th: { t: "ติดปัญหาตรงไหน", s: "คำตอบสั้นๆ ของเรื่องที่เจอบ่อย", b: `
